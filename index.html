@@ -1,0 +1,3943 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listra — Medya & Koleksiyon Takip Uygulaması</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg-base: #090d16;
+      --bg-header: rgba(9, 13, 22, 0.85);
+      --bg-surface: #0f1625;
+      --bg-card: rgba(15, 23, 42, 0.72);
+      --bg-input: #0f172a;
+      --border-subtle: rgba(30, 41, 59, 0.9);
+      --text-main: #f8fafc;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base) !important;
+      color: var(--text-main) !important;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    header {
+      background-color: var(--bg-header) !important;
+      border-color: var(--border-subtle) !important;
+    }
+    .modal-panel {
+      background-color: var(--bg-surface) !important;
+      border-color: var(--border-subtle) !important;
+    }
+    .bg-indigo-500 {
+      background-color: var(--accent) !important;
+    }
+    .hover\:bg-indigo-400:hover {
+      background-color: var(--accent-hover) !important;
+    }
+    .text-indigo-400, .text-indigo-300 {
+      color: var(--accent) !important;
+    }
+    .border-indigo-500, .focus\:border-indigo-500:focus, .hover\:border-indigo-400:hover {
+      border-color: var(--accent) !important;
+    }
+    .bg-indigo-500\/10, .bg-indigo-500\/15, .bg-indigo-500\/20 {
+      background-color: var(--accent-soft) !important;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      border-color: var(--accent) !important;
+    }
+    /* Surface theme adaptations */
+    body.theme-custom .bg-slate-900\/65,
+    body.theme-custom .bg-slate-900\/70,
+    body.theme-custom .bg-slate-900\/80,
+    body.theme-custom .bg-slate-900\/90,
+    body.theme-custom .bg-slate-900\/45,
+    body.theme-custom .bg-slate-900\/35 {
+      background-color: var(--bg-card) !important;
+    }
+    body.theme-custom .border-slate-800,
+    body.theme-custom .border-slate-800\/80,
+    body.theme-custom .border-slate-800\/90,
+    body.theme-custom .border-slate-800\/70,
+    body.theme-custom .border-slate-700\/80 {
+      border-color: var(--border-subtle) !important;
+    }
+    body.theme-custom input[type="text"],
+    body.theme-custom input[type="url"],
+    body.theme-custom input[type="number"],
+    body.theme-custom select,
+    body.theme-custom textarea {
+      background-color: var(--bg-input) !important;
+      color: var(--text-main) !important;
+      border-color: var(--border-subtle) !important;
+    }
+    /* Light mode readability */
+    body.theme-light .text-white {
+      color: #0f172a !important;
+    }
+    body.theme-light .text-slate-100,
+    body.theme-light .text-slate-200,
+    body.theme-light .text-slate-300 {
+      color: #1e293b !important;
+    }
+    body.theme-light .text-slate-400,
+    body.theme-light .text-slate-500 {
+      color: #475569 !important;
+    }
+    body.theme-light .bg-indigo-500,
+    body.theme-light .bg-indigo-500 span,
+    body.theme-light .bg-indigo-500 i,
+    body.theme-light .bg-rose-600 {
+      color: #ffffff !important;
+    }
+    body.theme-light .bg-slate-950\/60,
+    body.theme-light .bg-slate-950\/70,
+    body.theme-light .bg-slate-950\/80,
+    body.theme-light .bg-slate-900,
+    body.theme-light .bg-slate-800,
+    body.theme-light .bg-slate-800\/70,
+    body.theme-light .bg-slate-800\/80 {
+      background-color: rgba(241, 245, 249, 0.92) !important;
+      color: #0f172a !important;
+    }
+    body.theme-light .bg-gradient-to-br {
+      background-image: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%) !important;
+    }
+    body.theme-light .bg-white\/5,
+    body.theme-light .bg-black\/35 {
+      background-color: rgba(15, 23, 42, 0.06) !important;
+    }
+    body.theme-light .border-white\/10 {
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 2px solid #6366f1;
+      margin-top: -6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .card-hover {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.65);
+    }
+    .modal-backdrop {
+      animation: fadeIn 0.16s ease-out;
+    }
+    .modal-panel {
+      animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .poster-aspect {
+      aspect-ratio: 3 / 4;
+    }
+  </style>
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Listra" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+</head>
+<body class="bg-[#090d16] text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/85 backdrop-blur-xl">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex h-16 items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex shrink-0 items-center gap-2.5">
+          <button id="brandLogoBtn" type="button" title="Logo görseli yükle" aria-label="Logo görseli yükle" class="group relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 text-white shadow-lg shadow-indigo-500/20 transition hover:scale-105 hover:ring-2 hover:ring-indigo-400/70 focus:outline-none">
+            <img id="brandLogoImg" src="" alt="Logo" class="hidden h-full w-full object-cover" />
+            <i id="brandLogoFallbackIcon" data-lucide="layers" class="h-5 w-5"></i>
+            <span class="absolute inset-0 flex items-center justify-center bg-black/55 opacity-0 transition group-hover:opacity-100 text-white">
+              <i data-lucide="camera" class="h-4 w-4"></i>
+            </span>
+          </button>
+          <input id="brandLogoFileInput" type="file" accept="image/*" class="hidden" />
+          <button id="brandBtn" type="button" class="hidden sm:block text-left focus:outline-none">
+            <span class="block text-base font-extrabold tracking-tight text-white leading-none">Listra</span>
+            <span class="block text-[10px] font-medium uppercase tracking-widest text-slate-400 mt-0.5">Kişisel Arşiv</span>
+          </button>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-2">
+          <button id="openBackupModalBtn" type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-indigo-400 hover:bg-slate-800 hover:text-white active:scale-[0.98]" title="Yedekle ve Dışa Aktar">
+            <i data-lucide="database" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Yedek</span>
+          </button>
+                    <button id="installPwaBtn" type="button" class="hidden inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/25">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Yükle</span>
+          </button>
+          <button id="openThemeModalBtn" type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-indigo-400 hover:bg-slate-800 hover:text-white active:scale-[0.98]" title="Tema Rengi">
+            <i data-lucide="palette" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Tema</span>
+          </button>
+          <button id="openCategoryModalTopBtn" type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-indigo-400 hover:bg-slate-800 hover:text-white active:scale-[0.98]">
+            <i data-lucide="layout-grid" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Yeni Kategori</span>
+          </button>
+          <button id="openAddModalBtn" type="button" class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-500 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-400 active:scale-[0.98]">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Ekle</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 pb-20">
+    <!-- Home View: Only Big Main Category Buttons -->
+    <section id="homeView" aria-label="Kütüphanen" class="py-4 sm:py-10">
+      <div class="mb-6 sm:mb-8 flex items-end justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 id="homeTitleText" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">Kütüphanen</h1>
+          <button id="editHomeTitleBtn" type="button" class="rounded-lg border border-slate-800 bg-slate-900/70 p-1.5 text-slate-400 transition hover:border-indigo-400 hover:text-white" title="Adı değiştir" aria-label="Adı değiştir">
+            <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+          </button>
+          <form id="homeTitleForm" class="hidden items-center gap-2">
+            <input id="homeTitleInput" type="text" maxlength="40" class="w-48 sm:w-64 rounded-xl border border-indigo-500 bg-slate-900 px-3 py-1.5 text-lg sm:text-2xl font-extrabold text-white outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            <button type="submit" class="rounded-xl bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-400">Kaydet</button>
+            <button id="cancelHomeTitleBtn" type="button" class="rounded-xl border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Vazgeç</button>
+          </form>
+        </div>
+        <span id="categoryCountBadge" class="shrink-0 rounded-full border border-slate-800 bg-slate-900/70 px-3 py-1 text-xs font-semibold text-slate-400">5 kategori</span>
+      </div>
+      <div id="mainNav" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- Level 2: Category Sub-Headers View (Window Cards) -->
+    <section id="subHeadersView" class="hidden py-2 sm:py-6">
+      <div class="mb-5 flex items-center justify-between gap-3 flex-wrap">
+        <button id="backToHomeBtn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white active:scale-[0.98]">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          <span id="backToHomeLabel">Kütüphanen</span>
+        </button>
+        <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+          <span id="subBreadcrumbHome">Kütüphanen</span>
+          <span>/</span>
+          <span id="subBreadcrumbCat" class="text-slate-200 font-semibold">MOVIES</span>
+        </div>
+      </div>
+
+      <!-- Category Summary Banner -->
+      <section id="categoryHero" class="mb-6 rounded-2xl border border-slate-800/80 bg-gradient-to-br from-slate-900/90 via-slate-900/70 to-slate-950 p-5 sm:p-6 shadow-xl"></section>
+
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Listeler</h2>
+        </div>
+        <button id="openAddSubBtn" type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-indigo-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+          <span>Liste Ekle</span>
+        </button>
+      </div>
+
+      <div id="subHeaderGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Level 3: Deeper Content View (Genres, Collections, Search, Sort, Items) -->
+    <div id="categoryView" class="hidden">
+      <div class="mb-4 flex items-center justify-between gap-3 flex-wrap">
+        <button id="backToSubBtn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white active:scale-[0.98]">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          <span id="backToSubLabel">Geri</span>
+        </button>
+        <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+          <button id="crumbHomeBtn" type="button" class="hover:text-slate-200 transition">Kütüphanen</button>
+          <span>/</span>
+          <button id="crumbCatBtn" type="button" class="hover:text-slate-200 transition">MOVIES</button>
+          <span>/</span>
+          <span id="crumbSubLabel" class="text-white font-semibold">All</span>
+        </div>
+      </div>
+
+      <!-- Active Sub-Header Title Bar -->
+      <div id="subDetailHeader" class="mb-5 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
+
+      <!-- Genre & Collections -->
+      <section class="mb-5 space-y-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <i data-lucide="tag" class="h-3.5 w-3.5"></i>
+            <span>Türler</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span id="resultCount" class="text-xs font-medium text-slate-300">0 içerik</span>
+            <button id="openAddGenreBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-indigo-400 hover:bg-slate-800">
+              <i data-lucide="plus" class="h-3 w-3"></i>
+              <span>Tür Ekle</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="statusTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 border-b border-slate-800/80"></div>
+
+        <!-- Genre Filter Row -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="genrePills"></div>
+
+      <!-- Collections Bar -->
+      <div class="rounded-xl border border-slate-800/70 bg-slate-900/45 p-3">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <i data-lucide="folder-heart" class="h-3.5 w-3.5 text-slate-400"></i>
+            <span>Koleksiyonlar</span>
+          </div>
+          <button id="openCollectionModalBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800">
+            <i data-lucide="folder-plus" class="h-3.5 w-3.5"></i>
+            <span>Yeni Koleksiyon</span>
+          </button>
+        </div>
+        <div id="collectionPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- Search, Sort & View Controls -->
+    <section class="mb-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <div class="relative flex-1">
+        <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+        <input id="searchInput" type="text" placeholder="İsim veya notlarda ara..." class="w-full rounded-xl border border-slate-800 bg-slate-900/80 pl-10 pr-9 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" />
+        <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-500 hover:text-slate-200" aria-label="Aramayı temizle">
+          <i data-lucide="x" class="h-3.5 w-3.5"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1 sm:flex-initial">
+          <select id="sortSelect" aria-label="Sıralama" class="w-full sm:w-60 appearance-none rounded-xl border border-slate-800 bg-slate-900/80 pl-3.5 pr-9 py-2.5 text-sm text-slate-200 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 cursor-pointer">
+            <option value="general_desc">Genel Puan: Yüksek → Düşük</option>
+            <option value="general_asc">Genel Puan: Düşük → Yüksek</option>
+            <option value="my_desc">Kendi Puanım: Yüksek → Düşük</option>
+            <option value="my_asc">Kendi Puanım: Düşük → Yüksek</option>
+            <option value="alpha_asc">Alfabetik: A → Z</option>
+            <option value="alpha_desc">Alfabetik: Z → A</option>
+            <option value="recent">Son Eklenen</option>
+          </select>
+          <i data-lucide="arrow-up-down" class="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"></i>
+        </div>
+
+        <div class="flex items-center rounded-xl border border-slate-800 bg-slate-900/80 p-1">
+          <button id="viewGridBtn" type="button" title="Izgara görünümü" class="rounded-lg p-1.5 transition" aria-label="Izgara görünümü">
+            <i data-lucide="layout-grid" class="h-4 w-4"></i>
+          </button>
+          <button id="viewListBtn" type="button" title="Liste görünümü" class="rounded-lg p-1.5 transition" aria-label="Liste görünümü">
+            <i data-lucide="list" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+      <!-- Items Container -->
+      <section id="itemsContainer"></section>
+    </div>
+  </main>
+
+  <!-- Add / Edit Item Modal -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop bg-black/75 backdrop-blur-sm">
+    <div class="modal-panel relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-700/80 bg-[#0f1625] shadow-2xl">
+      <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-800 bg-[#0f1625]/95 px-5 py-4 backdrop-blur-md">
+        <div>
+          <h2 id="itemModalTitle" class="text-lg font-bold text-white">Yeni İçerik Ekle</h2>
+        </div>
+        <button id="closeItemModalBtn" type="button" class="rounded-xl p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white" aria-label="Kapat">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form id="itemForm" class="p-5 space-y-5">
+        <input type="hidden" id="itemIdInput" />
+
+        <div class="space-y-4">
+          <div>
+            <label for="itemTitleInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">İsim *</label>
+            <input id="itemTitleInput" type="text" required placeholder="Örn: Elden Ring" class="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="itemCategorySelect" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Kategori</label>
+              <select id="itemCategorySelect" class="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-indigo-500"></select>
+            </div>
+            <div>
+              <label for="itemYearInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Yıl (Opsiyonel)</label>
+              <input id="itemYearInput" type="number" min="1900" max="2035" placeholder="2024" class="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <!-- Multi-Select Statuses (Listeler) -->
+          <div>
+            <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">Listeler</span>
+            <div id="modalStatusesList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Multi-Select Genres (Türler) -->
+          <div>
+            <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">Türler</span>
+            <div id="modalGenresList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Dual 1-100 Score Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+              <div class="flex items-center justify-between mb-2 gap-2">
+                <label for="itemGeneralScoreRange" class="text-xs font-semibold uppercase tracking-wide text-slate-400">Genel Puan</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="itemGeneralScoreNumber" type="number" min="1" max="100" placeholder="—" class="w-14 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-center text-sm font-bold text-white outline-none focus:border-indigo-500" />
+                  <button id="clearGeneralScoreBtn" type="button" class="rounded-lg px-2 py-1 text-[11px] font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">Boş</button>
+                </div>
+              </div>
+              <input id="itemGeneralScoreRange" type="range" min="1" max="100" value="80" class="w-full" />
+              <div class="mt-1 flex justify-between text-[10px] text-slate-500">
+                <span>1</span><span>50</span><span>100</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+              <div class="flex items-center justify-between mb-2 gap-2">
+                <label for="itemMyScoreRange" class="text-xs font-semibold uppercase tracking-wide text-indigo-300">Kendi Puanım <span class="normal-case font-normal text-slate-500">(ops.)</span></label>
+                <div class="flex items-center gap-1.5">
+                  <input id="itemMyScoreNumber" type="number" min="1" max="100" placeholder="—" class="w-14 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-center text-sm font-bold text-white outline-none focus:border-indigo-500" />
+                  <button id="clearMyScoreBtn" type="button" class="rounded-lg px-2 py-1 text-[11px] font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">Yok</button>
+                </div>
+              </div>
+              <input id="itemMyScoreRange" type="range" min="1" max="100" value="80" class="w-full" />
+              <div class="mt-1 flex justify-between text-[10px] text-slate-500">
+                <span>1</span><span>50</span><span>100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collections Picker -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wide text-slate-400">Koleksiyonlara Ekle</span>
+            <button id="quickNewCollectionBtn" type="button" class="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition">+ Hızlı Koleksiyon</button>
+          </div>
+          <div id="modalCollectionsList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label for="itemNotesInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Kısa Not (Opsiyonel)</label>
+          <textarea id="itemNotesInput" rows="2" placeholder="Favori sahne, kaldığın bölüm veya kişisel yorumun..." class="w-full resize-none rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"></textarea>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-800">
+          <div class="flex items-center gap-2">
+            <button id="deleteItemBtn" type="button" class="hidden inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-400 transition hover:bg-rose-500 hover:text-white">
+              <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+              <span>Sil</span>
+            </button>
+            <button id="confirmDeleteItemBtn" type="button" class="hidden inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-500">
+              <span>Eminim, Sil</span>
+            </button>
+            <button id="cancelDeleteItemBtn" type="button" class="hidden rounded-xl px-2.5 py-2 text-xs text-slate-400 hover:text-slate-200">İptal</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="cancelItemModalBtn" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800">Vazgeç</button>
+            <button type="submit" class="rounded-xl bg-indigo-500 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-400">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Collection Modal -->
+  <div id="collectionModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 modal-backdrop bg-black/75 backdrop-blur-sm">
+    <div class="modal-panel w-full max-w-md rounded-2xl border border-slate-700/80 bg-[#0f1625] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div>
+          <h3 id="collectionModalTitle" class="text-base font-bold text-white">Yeni Koleksiyon</h3>
+          <p id="collectionModalSubtitle" class="text-xs text-slate-400 mt-0.5">MOVIES içinde özel liste oluştur</p>
+        </div>
+        <button id="closeCollectionModalBtn" type="button" class="rounded-xl p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="collectionForm" class="p-5 space-y-4">
+        <div>
+          <label for="collectionNameInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Koleksiyon Adı *</label>
+          <input id="collectionNameInput" type="text" required placeholder="Örn: Başyapıt Sci-Fi Seçkisi" class="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" />
+        </div>
+        <div>
+          <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">Renk Etiketi</span>
+          <div id="collectionColorPicker" class="flex items-center gap-2.5"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="cancelCollectionModalBtn" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800">Vazgeç</button>
+          <button id="collectionModalSubmitBtn" type="submit" class="rounded-xl bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400">Oluştur</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Main Category Modal -->
+  <div id="categoryModal" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4 modal-backdrop bg-black/75 backdrop-blur-sm">
+    <div class="modal-panel w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-700/80 bg-[#0f1625] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div>
+          <h3 id="catModalTitle" class="text-base font-bold text-white">Yeni Kategori</h3>
+          <p id="catModalSubtitle" class="text-xs text-slate-400 mt-0.5">Kendi medya kategorini oluştur (ör. MANGA, COMICS).</p>
+        </div>
+        <button id="closeCategoryModalBtn" type="button" class="rounded-xl p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Kapat">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="categoryForm" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="catNameInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Kategori Adı *</label>
+            <input id="catNameInput" type="text" required placeholder="Örn: MANGA" class="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" />
+          </div>
+          <div>
+            <label for="catSubtitleInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Açıklama</label>
+            <input id="catSubtitleInput" type="text" placeholder="Örn: Mangalar" class="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" />
+          </div>
+        </div>
+
+        <div>
+          <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">Kapak Görseli (Opsiyonel)</span>
+          <div class="flex items-center gap-3">
+            <div class="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-slate-700/80 bg-slate-900 flex items-center justify-center">
+              <img id="catCoverPreviewImg" src="" alt="Kapak önizleme" class="hidden h-full w-full object-cover" />
+              <i id="catCoverPlaceholder" data-lucide="image-plus" class="h-6 w-6 text-slate-500"></i>
+              <button id="removeCatCoverBtn" type="button" class="hidden absolute top-1 right-1 rounded-lg bg-slate-950/80 p-1 text-rose-400 hover:bg-rose-500 hover:text-white transition" title="Görseli kaldır">
+                <i data-lucide="x" class="h-3 w-3"></i>
+              </button>
+            </div>
+            <div class="flex-1 space-y-2">
+              <label class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-400 hover:bg-slate-800">
+                <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+                <span>Görsel Yükle</span>
+                <input id="catCoverFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <input id="catCoverUrlInput" type="url" placeholder="https://... görsel URL" class="w-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">İkon Seç</span>
+          <div id="catIconPicker" class="grid grid-cols-6 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div>
+          <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">Kategori Tema Rengi</span>
+          <div id="catColorPicker" class="flex flex-wrap items-center gap-2"></div>
+          <div class="mt-2.5 flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2">
+            <input id="catCustomColorInput" type="color" value="#6366f1" class="h-8 w-10 cursor-pointer rounded-lg border border-slate-700 bg-transparent p-0.5" aria-label="Özel kategori rengi seç" />
+            <input id="catColorHexInput" type="text" maxlength="7" value="#6366f1" placeholder="#22c55e" class="w-24 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-mono uppercase text-slate-200 outline-none focus:border-indigo-500" aria-label="Hex renk kodu" />
+            <span id="catColorPreviewBadge" class="ml-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold">Önizleme</span>
+          </div>
+          <label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300 select-none">
+            <input id="catApplyColorToSubs" type="checkbox" checked class="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 accent-indigo-500" />
+            <span>Alt başlıkları da bu renge uyarla</span>
+          </label>
+        </div>
+
+        <div>
+          <label for="catStatusesInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Durumlar (virgülle ayır)</label>
+          <input id="catStatusesInput" type="text" placeholder="Active, Completed, Planned, On Hold" class="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-indigo-500" />
+          <p class="mt-1 text-[10px] text-slate-500"><strong>All</strong> seçeneği otomatik olarak başa eklenir.</p>
+        </div>
+
+        <div>
+          <label for="catGenresInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Türler (virgülle ayır)</label>
+          <input id="catGenresInput" type="text" placeholder="Action, Drama, Sci-Fi, Fantasy, Other" class="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-indigo-500" />
+          <p class="mt-1 text-[10px] text-slate-500"><strong>All</strong> seçeneği otomatik olarak başa eklenir.</p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="cancelCategoryModalBtn" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800">Vazgeç</button>
+          <button id="catModalSubmitBtn" type="submit" class="rounded-xl bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400">Oluştur</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Sub-Header Modal -->
+  <div id="subHeaderModal" class="hidden fixed inset-0 z-[66] flex items-center justify-center p-4 modal-backdrop bg-black/75 backdrop-blur-sm">
+    <div class="modal-panel w-full max-w-md rounded-2xl border border-slate-700/80 bg-[#0f1625] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div>
+          <h3 id="subHeaderModalTitle" class="text-base font-bold text-white">Yeni Liste</h3>
+          <p id="subHeaderModalSubtitle" class="text-xs text-slate-400 mt-0.5">Liste adını ve görselini belirle.</p>
+        </div>
+        <button id="closeSubHeaderModalBtn" type="button" class="rounded-xl p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Kapat">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="subHeaderForm" class="p-5 space-y-4">
+        <div>
+          <label for="subHeaderNameInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Liste Adı *</label>
+          <input id="subHeaderNameInput" type="text" required placeholder="Örn: Tekrar İzlenecekler, Yarım Kalanlar" class="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" />
+        </div>
+
+        <div>
+          <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">İkon / Kapak Görseli (Opsiyonel)</span>
+          <div class="flex items-center gap-3">
+            <div class="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-slate-700/80 bg-slate-900 flex items-center justify-center">
+              <img id="subCoverPreviewImg" src="" alt="İkon önizleme" class="hidden h-full w-full object-cover" />
+              <i id="subCoverPlaceholder" data-lucide="image-plus" class="h-6 w-6 text-slate-500"></i>
+              <button id="removeSubCoverBtn" type="button" class="hidden absolute top-1 right-1 rounded-lg bg-slate-950/80 p-1 text-rose-400 hover:bg-rose-500 hover:text-white transition" title="Görseli kaldır">
+                <i data-lucide="x" class="h-3 w-3"></i>
+              </button>
+            </div>
+            <div class="flex-1 space-y-2">
+              <label class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-400 hover:bg-slate-800">
+                <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+                <span>Görsel Yükle</span>
+                <input id="subCoverFileInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <input id="subCoverUrlInput" type="url" placeholder="https://... görsel URL" class="w-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">İkon Seç</span>
+          <div id="subIconPicker" class="grid grid-cols-6 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div>
+          <span class="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-400">Renk Teması</span>
+          <div id="subColorPicker" class="flex flex-wrap items-center gap-2"></div>
+          <div class="mt-2.5 flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2">
+            <input id="subCustomColorInput" type="color" value="#6366f1" class="h-8 w-10 cursor-pointer rounded-lg border border-slate-700 bg-transparent p-0.5" aria-label="Özel liste rengi seç" />
+            <input id="subColorHexInput" type="text" maxlength="7" value="#6366f1" placeholder="#22c55e" class="w-24 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-mono uppercase text-slate-200 outline-none focus:border-indigo-500" aria-label="Liste hex renk kodu" />
+            <span id="subColorModeLabel" class="ml-auto text-[11px] font-medium text-slate-400">Kategori rengi</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="cancelSubHeaderModalBtn" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800">Vazgeç</button>
+          <button type="submit" id="saveSubHeaderBtn" class="rounded-xl bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Genre Modal -->
+  <div id="genreModal" class="hidden fixed inset-0 z-[67] flex items-center justify-center p-4 modal-backdrop bg-black/75 backdrop-blur-sm">
+    <div class="modal-panel w-full max-w-md rounded-2xl border border-slate-700/80 bg-[#0f1625] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div>
+          <h3 id="genreModalTitle" class="text-base font-bold text-white">Yeni Tür Ekle</h3>
+          <p id="genreModalSubtitle" class="text-xs text-slate-400 mt-0.5">Tür adını belirle.</p>
+        </div>
+        <button id="closeGenreModalBtn" type="button" class="rounded-xl p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Kapat">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="genreForm" class="p-5 space-y-4">
+        <div>
+          <label for="genreNameInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Tür Adı *</label>
+          <input id="genreNameInput" type="text" required placeholder="Örn: Cyberpunk, Mystery, Indie" class="w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="cancelGenreModalBtn" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800">Vazgeç</button>
+          <button type="submit" class="rounded-xl bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Icon Uploader for Sub-Header Icon Boxes -->
+  <input id="quickSubIconFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- Theme Settings Modal -->
+  <div id="themeModal" class="hidden fixed inset-0 z-[68] flex items-center justify-center p-4 modal-backdrop bg-black/75 backdrop-blur-sm">
+    <div class="modal-panel w-full max-w-md rounded-2xl border border-slate-700/80 bg-[#0f1625] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="palette" class="h-5 w-5 text-indigo-400"></i>
+          <h3 class="text-base font-bold text-white">Tema Rengi</h3>
+        </div>
+        <button id="closeThemeModalBtn" type="button" class="rounded-xl p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Kapat">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-5">
+        <div>
+          <span class="mb-2.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Arka Plan</span>
+          <div id="surfaceThemeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+        <div>
+          <span class="mb-2.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Vurgu Rengi</span>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div id="accentThemeGrid" class="flex items-center gap-2.5 flex-wrap"></div>
+            <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-indigo-400">
+              <span>Özel</span>
+              <input id="customAccentInput" type="color" value="#6366f1" class="h-5 w-5 cursor-pointer rounded border-0 bg-transparent p-0" />
+            </label>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+          <button id="resetThemeBtn" type="button" class="rounded-xl px-3 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition">Varsayılana Dön</button>
+          <button id="doneThemeBtn" type="button" class="rounded-xl bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400 transition">Tamam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup & Export Modal -->
+  <div id="backupModal" class="hidden fixed inset-0 z-[69] flex items-center justify-center p-4 modal-backdrop bg-black/75 backdrop-blur-sm">
+    <div class="modal-panel w-full max-w-md rounded-2xl border border-slate-700/80 bg-[#0f1625] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="database" class="h-5 w-5 text-indigo-400"></i>
+          <h3 class="text-base font-bold text-white">Yedek & Dışa Aktar</h3>
+        </div>
+        <button id="closeBackupModalBtn" type="button" class="rounded-xl p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Kapat">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <!-- Quick Archive Summary -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-center">
+            <div id="backupItemCount" class="text-lg font-extrabold text-white">0</div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">İçerik</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-center">
+            <div id="backupCatCount" class="text-lg font-extrabold text-white">0</div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Kategori</div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-center">
+            <div id="backupSizeLabel" class="text-lg font-extrabold text-white">0 KB</div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Boyut</div>
+          </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="space-y-2.5">
+          <button id="exportJsonBtn" type="button" class="flex w-full items-center justify-between rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-4 py-3 text-left text-sm font-semibold text-white transition hover:bg-indigo-500/25">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="download" class="h-4 w-4 text-indigo-300"></i>
+              <span>Tam Yedek İndir (.json)</span>
+            </span>
+            <span class="text-[10px] uppercase tracking-wider text-indigo-200/80">Önerilen</span>
+          </button>
+
+          <button id="exportCsvBtn" type="button" class="flex w-full items-center justify-between rounded-xl border border-slate-700/80 bg-slate-900/70 px-4 py-3 text-left text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="file-spreadsheet" class="h-4 w-4 text-emerald-400"></i>
+              <span>Tablo Olarak İndir (.csv)</span>
+            </span>
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">Excel</span>
+          </button>
+
+          <label class="flex w-full cursor-pointer items-center justify-between rounded-xl border border-dashed border-slate-600 bg-slate-900/45 px-4 py-3 text-left text-sm font-semibold text-slate-200 transition hover:border-indigo-400 hover:bg-slate-800/70">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="upload" class="h-4 w-4 text-cyan-400"></i>
+              <span>Yedekten Geri Yükle (.json)</span>
+            </span>
+            <span class="text-[10px] uppercase tracking-wider text-slate-400">İçe Aktar</span>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+
+        <p id="backupStatusMsg" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></p>
+
+        <!-- Reset Controls -->
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800">
+          <div class="flex items-center gap-2">
+            <button id="resetAllDataBtn" type="button" class="rounded-xl px-3 py-2 text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition">Tüm Verileri Sıfırla</button>
+            <button id="confirmResetAllBtn" type="button" class="hidden rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 transition">Eminim, Sıfırla</button>
+            <button id="cancelResetAllBtn" type="button" class="hidden rounded-xl px-2 py-1.5 text-xs text-slate-400 hover:text-slate-200">İptal</button>
+          </div>
+          <button id="doneBackupBtn" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-200">
+    <div id="toastInner" class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-2.5 text-sm font-medium text-white shadow-2xl backdrop-blur-md">
+      <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+      <span id="toastText">Kaydedildi</span>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'listra_media_tracker_v1';
+
+    const CATEGORIES = {
+      MOVIES: {
+        id: 'MOVIES',
+        label: 'MOVIES',
+        trLabel: 'Filmler',
+        icon: 'film',
+        accent: 'indigo',
+        accentHex: '#6366f1',
+        statuses: ['All', 'Watched', 'Watchlist', 'Favorites'],
+        statusLabels: { All: 'All', Watched: 'Watched', Watchlist: 'Watchlist', Favorites: 'Favorites' },
+        genres: ['All', 'Sci-Fi', 'Drama', 'Action', 'Thriller', 'Fantasy', 'Horror', 'Animation'],
+        heroGradient: 'from-indigo-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-indigo-500 text-white shadow-indigo-500/25',
+        ringActive: 'border-indigo-500/60 bg-indigo-500/15 text-indigo-200',
+        iconBg: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30',
+        doneStatus: 'Watched',
+      },
+      SERIES: {
+        id: 'SERIES',
+        label: 'SERIES',
+        trLabel: 'Diziler',
+        icon: 'tv',
+        accent: 'cyan',
+        accentHex: '#06b6d4',
+        statuses: ['All', 'Watching', 'Completed', 'Watchlist', 'On Hold'],
+        statusLabels: { All: 'All', Watching: 'Watching', Completed: 'Completed', Watchlist: 'Watchlist', 'On Hold': 'On Hold' },
+        genres: ['All', 'Sci-Fi', 'Drama', 'Crime', 'Comedy', 'Fantasy', 'Thriller'],
+        heroGradient: 'from-cyan-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-cyan-500 text-slate-950 shadow-cyan-500/25',
+        ringActive: 'border-cyan-500/60 bg-cyan-500/15 text-cyan-200',
+        iconBg: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+        doneStatus: 'Completed',
+      },
+      ANIMES: {
+        id: 'ANIMES',
+        label: 'ANIMES',
+        trLabel: 'Animeler',
+        icon: 'sparkles',
+        accent: 'rose',
+        accentHex: '#f43f5e',
+        statuses: ['All', 'Watching', 'Completed', 'Watchlist', 'On Hold'],
+        statusLabels: { All: 'All', Watching: 'Watching', Completed: 'Completed', Watchlist: 'Watchlist', 'On Hold': 'On Hold' },
+        genres: ['All', 'Shonen', 'Seinen', 'Sci-Fi', 'Fantasy', 'Slice of Life', 'Thriller', 'Action'],
+        heroGradient: 'from-rose-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-rose-500 text-white shadow-rose-500/25',
+        ringActive: 'border-rose-500/60 bg-rose-500/15 text-rose-200',
+        iconBg: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+        doneStatus: 'Completed',
+      },
+      GAMES: {
+        id: 'GAMES',
+        label: 'GAMES',
+        trLabel: 'Oyunlar',
+        icon: 'gamepad-2',
+        accent: 'emerald',
+        accentHex: '#10b981',
+        statuses: ['All', 'Playing', 'Completed', 'Backlog', 'Wishlist'],
+        statusLabels: { All: 'All', Playing: 'Playing', Completed: 'Completed', Backlog: 'Backlog', Wishlist: 'Wishlist' },
+        genres: ['All', 'RPG', 'Action', 'Indie', 'Sci-Fi', 'Strategy', 'Horror', 'Adventure'],
+        heroGradient: 'from-emerald-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-emerald-500 text-slate-950 shadow-emerald-500/25',
+        ringActive: 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200',
+        iconBg: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        doneStatus: 'Completed',
+      },
+      NOVELS: {
+        id: 'NOVELS',
+        label: 'NOVELS',
+        trLabel: 'Kitaplar',
+        icon: 'book-open',
+        accent: 'amber',
+        accentHex: '#f59e0b',
+        statuses: ['All', 'Reading', 'Completed', 'Plan to Read', 'On Hold'],
+        statusLabels: { All: 'All', Reading: 'Reading', Completed: 'Completed', 'Plan to Read': 'Plan to Read', 'On Hold': 'On Hold' },
+        genres: ['All', 'Fantasy', 'Sci-Fi', 'Mystery', 'Classic', 'Romance', 'Horror', 'Drama'],
+        heroGradient: 'from-amber-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-amber-500 text-slate-950 shadow-amber-500/25',
+        ringActive: 'border-amber-500/60 bg-amber-500/15 text-amber-200',
+        iconBg: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        doneStatus: 'Completed',
+      },
+    };
+
+    const DEFAULT_CATEGORY_ORDER = ['MOVIES', 'SERIES', 'ANIMES', 'GAMES', 'NOVELS'];
+
+    const SURFACE_THEMES = [
+      { id: 'obsidian', name: 'Gece', bg: '#090d16', header: 'rgba(9,13,22,0.86)', surface: '#0f1625', card: 'rgba(15,23,42,0.72)', input: '#0f172a', border: 'rgba(30,41,59,0.9)', text: '#f8fafc', muted: '#94a3b8', light: false },
+      { id: 'charcoal', name: 'Antrasit', bg: '#111113', header: 'rgba(17,17,19,0.88)', surface: '#18181b', card: 'rgba(24,24,27,0.85)', input: '#18181b', border: 'rgba(63,63,70,0.65)', text: '#fafafa', muted: '#a1a1aa', light: false },
+      { id: 'navy', name: 'Lacivert', bg: '#060d1f', header: 'rgba(6,13,31,0.88)', surface: '#0b1630', card: 'rgba(11,22,48,0.82)', input: '#0b1630', border: 'rgba(30,58,138,0.45)', text: '#f8fafc', muted: '#94a3b8', light: false },
+      { id: 'forest', name: 'Zümrüt', bg: '#061311', header: 'rgba(6,19,17,0.88)', surface: '#0b1f1c', card: 'rgba(11,31,28,0.82)', input: '#0b1f1c', border: 'rgba(20,83,45,0.55)', text: '#f0fdf4', muted: '#86efac', light: false },
+      { id: 'plum', name: 'Mürdüm', bg: '#120918', header: 'rgba(18,9,24,0.88)', surface: '#1b0f24', card: 'rgba(27,15,36,0.82)', input: '#1b0f24', border: 'rgba(88,28,135,0.45)', text: '#faf5ff', muted: '#c4b5fd', light: false },
+      { id: 'light', name: 'Açık', bg: '#f1f5f9', header: 'rgba(255,255,255,0.9)', surface: '#ffffff', card: 'rgba(255,255,255,0.92)', input: '#f8fafc', border: 'rgba(203,213,225,0.9)', text: '#0f172a', muted: '#475569', light: true },
+    ];
+
+    const ACCENT_PRESETS = [
+      { id: 'indigo', hex: '#6366f1', name: 'İndigo' },
+      { id: 'cyan', hex: '#06b6d4', name: 'Turkuaz' },
+      { id: 'rose', hex: '#f43f5e', name: 'Pembe' },
+      { id: 'emerald', hex: '#10b981', name: 'Zümrüt' },
+      { id: 'amber', hex: '#f59e0b', name: 'Kehribar' },
+      { id: 'violet', hex: '#8b5cf6', name: 'Mor' },
+    ];
+
+    function hexToRgba(hex, alpha) {
+      const h = String(hex || '#6366f1').replace('#', '');
+      const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+      const n = parseInt(full, 16);
+      const r = (n >> 16) & 255;
+      const g = (n >> 8) & 255;
+      const b = n & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyTheme() {
+      const t = data.theme || { surface: 'obsidian', accent: '#6366f1' };
+      const surf = SURFACE_THEMES.find((s) => s.id === t.surface) || SURFACE_THEMES[0];
+      const accent = t.accent || '#6366f1';
+      const root = document.documentElement;
+      root.style.setProperty('--bg-base', surf.bg);
+      root.style.setProperty('--bg-header', surf.header);
+      root.style.setProperty('--bg-surface', surf.surface);
+      root.style.setProperty('--bg-card', surf.card);
+      root.style.setProperty('--bg-input', surf.input);
+      root.style.setProperty('--border-subtle', surf.border);
+      root.style.setProperty('--text-main', surf.text);
+      root.style.setProperty('--text-muted', surf.muted);
+      root.style.setProperty('--accent', accent);
+      root.style.setProperty('--accent-hover', accent);
+      root.style.setProperty('--accent-soft', hexToRgba(accent, surf.light ? 0.14 : 0.18));
+
+      document.body.classList.toggle('theme-custom', surf.id !== 'obsidian');
+      document.body.classList.toggle('theme-light', Boolean(surf.light));
+      document.documentElement.classList.toggle('dark', !surf.light);
+    }
+
+    const ACCENT_THEMES = {
+      indigo: {
+        accentHex: '#6366f1',
+        heroGradient: 'from-indigo-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-indigo-500 text-white shadow-indigo-500/25',
+        ringActive: 'border-indigo-500/60 bg-indigo-500/15 text-indigo-200',
+        iconBg: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30',
+        btnActive: 'border-indigo-400/80 bg-indigo-500/15 text-white shadow-lg shadow-indigo-500/15',
+      },
+      cyan: {
+        accentHex: '#06b6d4',
+        heroGradient: 'from-cyan-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-cyan-500 text-slate-950 shadow-cyan-500/25',
+        ringActive: 'border-cyan-500/60 bg-cyan-500/15 text-cyan-200',
+        iconBg: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+        btnActive: 'border-cyan-400/80 bg-cyan-500/15 text-white shadow-lg shadow-cyan-500/15',
+      },
+      rose: {
+        accentHex: '#f43f5e',
+        heroGradient: 'from-rose-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-rose-500 text-white shadow-rose-500/25',
+        ringActive: 'border-rose-500/60 bg-rose-500/15 text-rose-200',
+        iconBg: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+        btnActive: 'border-rose-400/80 bg-rose-500/15 text-white shadow-lg shadow-rose-500/15',
+      },
+      emerald: {
+        accentHex: '#10b981',
+        heroGradient: 'from-emerald-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-emerald-500 text-slate-950 shadow-emerald-500/25',
+        ringActive: 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200',
+        iconBg: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        btnActive: 'border-emerald-400/80 bg-emerald-500/15 text-white shadow-lg shadow-emerald-500/15',
+      },
+      amber: {
+        accentHex: '#f59e0b',
+        heroGradient: 'from-amber-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-amber-500 text-slate-950 shadow-amber-500/25',
+        ringActive: 'border-amber-500/60 bg-amber-500/15 text-amber-200',
+        iconBg: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        btnActive: 'border-amber-400/80 bg-amber-500/15 text-white shadow-lg shadow-amber-500/15',
+      },
+      violet: {
+        accentHex: '#8b5cf6',
+        heroGradient: 'from-violet-500/15 via-slate-900/80 to-slate-950',
+        badgeActive: 'bg-violet-500 text-white shadow-violet-500/25',
+        ringActive: 'border-violet-500/60 bg-violet-500/15 text-violet-200',
+        iconBg: 'bg-violet-500/15 text-violet-400 border-violet-500/30',
+        btnActive: 'border-violet-400/80 bg-violet-500/15 text-white shadow-lg shadow-violet-500/15',
+      },
+    };
+
+    const CATEGORY_ICON_CHOICES = [
+      'film', 'tv', 'clapperboard', 'video', 'sparkles', 'gamepad-2',
+      'book-open', 'book', 'library', 'headphones', 'music', 'mic',
+      'heart', 'star', 'bookmark', 'flag', 'trophy', 'crown',
+      'flame', 'zap', 'rocket', 'compass', 'globe', 'moon',
+      'palette', 'camera', 'play-circle', 'check-circle-2', 'clock', 'pause-circle',
+    ];
+
+    const CATEGORY_COLOR_PALETTE = [
+      { id: 'emerald', hex: '#10b981', name: 'Yeşil' },
+      { id: 'green', hex: '#22c55e', name: 'Canlı Yeşil' },
+      { id: 'teal', hex: '#14b8a6', name: 'Turkuaz' },
+      { id: 'cyan', hex: '#06b6d4', name: 'Camgöbeği' },
+      { id: 'blue', hex: '#3b82f6', name: 'Mavi' },
+      { id: 'indigo', hex: '#6366f1', name: 'İndigo' },
+      { id: 'violet', hex: '#8b5cf6', name: 'Mor' },
+      { id: 'pink', hex: '#ec4899', name: 'Pembe' },
+      { id: 'rose', hex: '#f43f5e', name: 'Kırmızı' },
+      { id: 'orange', hex: '#f97316', name: 'Turuncu' },
+      { id: 'amber', hex: '#f59e0b', name: 'Kehribar' },
+      { id: 'lime', hex: '#84cc16', name: 'Limon' },
+    ];
+
+    function normalizeHexColor(val, fallback = '#6366f1') {
+      if (!val || typeof val !== 'string') return fallback;
+      const trimmed = val.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed.toLowerCase();
+      if (/^#[0-9a-fA-F]{3}$/.test(trimmed)) {
+        const h = trimmed.slice(1);
+        return '#' + h.split('').map((c) => c + c).join('').toLowerCase();
+      }
+      return fallback;
+    }
+
+    function resolveAccentHex(accent) {
+      if (typeof accent === 'string' && accent.trim().startsWith('#')) {
+        return normalizeHexColor(accent, '#6366f1');
+      }
+      const preset = CATEGORY_COLOR_PALETTE.find((c) => c.id === accent);
+      if (preset) return preset.hex;
+      if (ACCENT_THEMES[accent]) return ACCENT_THEMES[accent].accentHex;
+      return '#6366f1';
+    }
+
+    function getThemeStyleVars(hex) {
+      const safeHex = normalizeHexColor(hex, '#6366f1');
+      const isLight = document.body && document.body.classList.contains('theme-light');
+      return {
+        hex: safeHex,
+        cardBg: isLight
+          ? `linear-gradient(135deg, ${hexToRgba(safeHex, 0.18)}, rgba(255, 255, 255, 0.94) 60%, rgba(248, 250, 252, 0.98))`
+          : `linear-gradient(135deg, ${hexToRgba(safeHex, 0.24)}, rgba(15, 23, 42, 0.88) 58%, rgba(2, 6, 23, 0.96))`,
+        cardBorder: hexToRgba(safeHex, isLight ? 0.40 : 0.42),
+        iconBg: hexToRgba(safeHex, isLight ? 0.16 : 0.18),
+        iconColor: safeHex,
+        iconBorder: hexToRgba(safeHex, isLight ? 0.42 : 0.48),
+        tabActiveBg: hexToRgba(safeHex, isLight ? 0.16 : 0.20),
+        tabActiveBorder: hexToRgba(safeHex, isLight ? 0.55 : 0.65),
+        tabActiveText: isLight ? safeHex : '#f8fafc',
+      };
+    }
+
+    function getAllCategories() {
+      const sOverrides = data.statusOverrides || {};
+      const gOverrides = data.genreOverrides || {};
+      const cOverrides = data.categoryOverrides || {};
+      const deletedDefaults = new Set(data.deletedDefaultCategories || []);
+      const map = {};
+
+      Object.keys(CATEGORIES).forEach((k) => {
+        if (deletedDefaults.has(k)) return;
+        const base = CATEGORIES[k];
+        const co = cOverrides[k] || {};
+        const accent = co.accent || base.accent;
+        const accentHex = resolveAccentHex(accent);
+        const theme = ACCENT_THEMES[accent] || ACCENT_THEMES.indigo;
+        const statuses = Array.isArray(sOverrides[k]) && sOverrides[k].length ? sOverrides[k] : base.statuses;
+        const genres = Array.isArray(gOverrides[k]) && gOverrides[k].length ? gOverrides[k] : base.genres;
+        const statusLabels = {};
+        statuses.forEach((s) => { statusLabels[s] = s; });
+        map[k] = {
+          ...base,
+          ...co,
+          ...theme,
+          accent,
+          accentHex,
+          statuses,
+          genres,
+          statusLabels,
+          isDefault: true,
+        };
+      });
+
+      (data.customCategories || []).forEach((c) => {
+        const accentHex = resolveAccentHex(c.accent);
+        const theme = ACCENT_THEMES[c.accent] || ACCENT_THEMES.indigo;
+        const statuses = Array.isArray(sOverrides[c.id]) && sOverrides[c.id].length ? sOverrides[c.id] : c.statuses;
+        const genres = Array.isArray(gOverrides[c.id]) && gOverrides[c.id].length ? gOverrides[c.id] : c.genres;
+        const statusLabels = {};
+        statuses.forEach((s) => { statusLabels[s] = s; });
+        map[c.id] = {
+          ...c,
+          ...theme,
+          accentHex,
+          statuses,
+          genres,
+          statusLabels,
+          isCustom: true,
+        };
+      });
+      return map;
+    }
+
+    function getCategoryOrder() {
+      const deletedDefaults = new Set(data.deletedDefaultCategories || []);
+      const activeDefaults = DEFAULT_CATEGORY_ORDER.filter((id) => !deletedDefaults.has(id));
+      const customIds = (data.customCategories || []).map((c) => c.id);
+      return [...activeDefaults, ...customIds];
+    }
+
+    function getCat(catId) {
+      const all = getAllCategories();
+      if (all[catId]) return all[catId];
+      const firstKey = Object.keys(all)[0];
+      if (firstKey) return all[firstKey];
+      return {
+        id: 'EMPTY', label: 'LISTE', trLabel: '', icon: 'layers', accent: 'indigo',
+        ...ACCENT_THEMES.indigo, statuses: ['All'], genres: ['All'], statusLabels: { All: 'All' },
+      };
+    }
+
+    const COLLECTION_COLORS = [
+      { id: 'indigo', hex: '#6366f1' },
+      { id: 'cyan', hex: '#06b6d4' },
+      { id: 'rose', hex: '#f43f5e' },
+      { id: 'emerald', hex: '#10b981' },
+      { id: 'amber', hex: '#f59e0b' },
+      { id: 'violet', hex: '#8b5cf6' },
+    ];
+
+    const DEFAULT_STATE = {
+      collections: [
+        { id: 'col_m1', category: 'MOVIES', name: 'Uzay & Bilim Kurgu', color: '#6366f1' },
+        { id: 'col_m2', category: 'MOVIES', name: 'Tekrar İzlenecekler', color: '#f59e0b' },
+        { id: 'col_s1', category: 'SERIES', name: 'Karanlık Gerilim', color: '#06b6d4' },
+        { id: 'col_a1', category: 'ANIMES', name: 'Başyapıt Seçkisi', color: '#f43f5e' },
+        { id: 'col_g1', category: 'GAMES', name: '100+ Saat Gömdüklerim', color: '#10b981' },
+        { id: 'col_n1', category: 'NOVELS', name: 'Fantastik Evrenler', color: '#f59e0b' },
+      ],
+      items: [
+        // MOVIES
+        {
+          id: 'mv_1',
+          category: 'MOVIES',
+          title: 'Interstellar',
+          genre: 'Sci-Fi',
+          status: 'Favorites',
+          score: 96,
+          generalScore: 87,
+          myScore: 96,
+          year: 2014,
+          image: '', statuses: ['Watched', 'Favorites'], genres: ['Sci-Fi', 'Drama'],
+          collections: ['col_m1', 'col_m2'],
+          notes: 'Müzikleri ve uzay atmosferi bambaşka.',
+          createdAt: 1735000010,
+          gradient: 'from-indigo-900 via-slate-900 to-amber-900/70',
+        },
+        {
+          id: 'mv_2',
+          category: 'MOVIES',
+          title: 'Blade Runner 2049',
+          genre: 'Sci-Fi',
+          status: 'Watched',
+          score: 92,
+          generalScore: 85,
+          myScore: null,
+          year: 2017,
+          image: '',
+          collections: ['col_m1'],
+          notes: 'Sinematografi dersi niteliğinde.',
+          createdAt: 1735000009,
+          gradient: 'from-amber-900/80 via-slate-900 to-cyan-950',
+        },
+        {
+          id: 'mv_3',
+          category: 'MOVIES',
+          title: 'Arrival',
+          genre: 'Sci-Fi',
+          status: 'Watched',
+          score: 88,
+          year: 2016,
+          image: '',
+          collections: ['col_m1'],
+          notes: 'Dil ve zaman kavramı üzerine harika bir kurgu.',
+          createdAt: 1735000008,
+          gradient: 'from-slate-800 via-indigo-950 to-slate-950',
+        },
+        {
+          id: 'mv_4',
+          category: 'MOVIES',
+          title: 'Parasite',
+          genre: 'Thriller',
+          status: 'Favorites',
+          score: 94,
+          year: 2019,
+          image: '',
+          collections: ['col_m2'],
+          notes: 'Gerilim ve kara mizah dengesi kusursuz.',
+          createdAt: 1735000007,
+          gradient: 'from-emerald-950 via-slate-900 to-zinc-950',
+        },
+        {
+          id: 'mv_5',
+          category: 'MOVIES',
+          title: 'Dune: Part Two',
+          genre: 'Sci-Fi',
+          status: 'Watchlist',
+          score: null,
+          year: 2024,
+          image: '',
+          collections: ['col_m1'],
+          notes: 'Hafta sonu IMAX kalitesinde izlenecek.',
+          createdAt: 1735000006,
+          gradient: 'from-orange-900/80 via-stone-900 to-slate-950',
+        },
+
+        // SERIES
+        {
+          id: 'sr_1',
+          category: 'SERIES',
+          title: 'Dark',
+          genre: 'Sci-Fi',
+          status: 'Completed',
+          score: 95,
+          year: 2017,
+          image: '', statuses: ['Completed'], genres: ['Sci-Fi', 'Thriller'],
+          collections: ['col_s1'],
+          notes: 'Üç sezon boyunca tek bir boş bölüm yok.',
+          createdAt: 1735000011,
+          gradient: 'from-cyan-950 via-slate-900 to-amber-950/60',
+        },
+        {
+          id: 'sr_2',
+          category: 'SERIES',
+          title: 'Severance',
+          genre: 'Thriller',
+          status: 'Watching',
+          score: 90,
+          year: 2022,
+          image: '',
+          collections: ['col_s1'],
+          notes: 'Ofis gerilimi ve gizem kurgusu çok sürükleyici.',
+          createdAt: 1735000005,
+          gradient: 'from-sky-900/70 via-slate-900 to-emerald-950',
+        },
+        {
+          id: 'sr_3',
+          category: 'SERIES',
+          title: 'Better Call Saul',
+          genre: 'Crime',
+          status: 'Completed',
+          score: 93,
+          year: 2015,
+          image: '',
+          collections: [],
+          notes: 'Karakter gelişimi konusunda zirve.',
+          createdAt: 1735000004,
+          gradient: 'from-amber-900/70 via-stone-900 to-slate-950',
+        },
+        {
+          id: 'sr_4',
+          category: 'SERIES',
+          title: 'Shogun',
+          genre: 'Drama',
+          status: 'Watchlist',
+          score: null,
+          year: 2024,
+          image: '',
+          collections: [],
+          notes: '',
+          createdAt: 1735000003,
+          gradient: 'from-rose-950 via-slate-900 to-zinc-950',
+        },
+
+        // ANIMES
+        {
+          id: 'an_1',
+          category: 'ANIMES',
+          title: 'Steins;Gate',
+          genre: 'Sci-Fi',
+          status: 'Completed',
+          score: 97,
+          year: 2011,
+          image: '', statuses: ['Completed'], genres: ['Sci-Fi', 'Thriller'],
+          collections: ['col_a1'],
+          notes: 'Zaman yolculuğu temalı en iyi yapımlardan.',
+          createdAt: 1735000012,
+          gradient: 'from-rose-900/70 via-purple-950 to-cyan-950',
+        },
+        {
+          id: 'an_2',
+          category: 'ANIMES',
+          title: 'Frieren: Beyond Journey’s End',
+          genre: 'Fantasy',
+          status: 'Watching',
+          score: 94,
+          year: 2023,
+          image: '',
+          collections: ['col_a1'],
+          notes: 'Sakin, duygusal ve büyüleyici animasyon.',
+          createdAt: 1735000002,
+          gradient: 'from-emerald-950 via-slate-900 to-indigo-950',
+        },
+        {
+          id: 'an_3',
+          category: 'ANIMES',
+          title: 'Monster',
+          genre: 'Seinen',
+          status: 'On Hold',
+          score: 86,
+          year: 2004,
+          image: '',
+          collections: [],
+          notes: '38. bölümde ara verdim.',
+          createdAt: 1735000001,
+          gradient: 'from-slate-800 via-zinc-900 to-rose-950/60',
+        },
+        {
+          id: 'an_4',
+          category: 'ANIMES',
+          title: 'Vinland Saga',
+          genre: 'Seinen',
+          status: 'Watchlist',
+          score: null,
+          year: 2019,
+          image: '',
+          collections: [],
+          notes: '',
+          createdAt: 1735000000,
+          gradient: 'from-blue-950 via-slate-900 to-stone-900',
+        },
+
+        // GAMES
+        {
+          id: 'gm_1',
+          category: 'GAMES',
+          title: 'Elden Ring',
+          genre: 'RPG',
+          status: 'Completed',
+          score: 98,
+          year: 2022,
+          image: '', statuses: ['Completed', 'Wishlist'], genres: ['RPG', 'Action'],
+          collections: ['col_g1'],
+          notes: 'Keşif hissi ve boss tasarımları benzersiz.',
+          createdAt: 1735000013,
+          gradient: 'from-emerald-950 via-slate-900 to-amber-950/70',
+        },
+        {
+          id: 'gm_2',
+          category: 'GAMES',
+          title: 'Baldur’s Gate 3',
+          genre: 'RPG',
+          status: 'Playing',
+          score: 95,
+          year: 2023,
+          image: '',
+          collections: ['col_g1'],
+          notes: 'Act 3 devam ediyor.',
+          createdAt: 1734999999,
+          gradient: 'from-violet-950 via-slate-900 to-rose-950/60',
+        },
+        {
+          id: 'gm_3',
+          category: 'GAMES',
+          title: 'Hollow Knight',
+          genre: 'Indie',
+          status: 'Backlog',
+          score: null,
+          year: 2017,
+          image: '',
+          collections: [],
+          notes: 'Kütüphanede sırasını bekliyor.',
+          createdAt: 1734999998,
+          gradient: 'from-slate-800 via-cyan-950/70 to-slate-950',
+        },
+
+        // NOVELS
+        {
+          id: 'nv_1',
+          category: 'NOVELS',
+          title: 'Dune',
+          genre: 'Sci-Fi',
+          status: 'Completed',
+          score: 95,
+          year: 1965,
+          image: '', statuses: ['Completed'], genres: ['Sci-Fi', 'Fantasy'],
+          collections: ['col_n1'],
+          notes: 'Dünya inşası açısından rakipsiz bir klasik.',
+          createdAt: 1735000014,
+          gradient: 'from-amber-900/80 via-stone-900 to-indigo-950',
+        },
+        {
+          id: 'nv_2',
+          category: 'NOVELS',
+          title: 'The Name of the Wind',
+          genre: 'Fantasy',
+          status: 'Reading',
+          score: 89,
+          year: 2007,
+          image: '',
+          collections: ['col_n1'],
+          notes: 'Anlatım dili çok akıcı.',
+          createdAt: 1734999997,
+          gradient: 'from-emerald-950 via-slate-900 to-amber-950/60',
+        },
+        {
+          id: 'nv_3',
+          category: 'NOVELS',
+          title: 'Project Hail Mary',
+          genre: 'Sci-Fi',
+          status: 'Plan to Read',
+          score: null,
+          year: 2021,
+          image: '',
+          collections: [],
+          notes: '',
+          createdAt: 1734999996,
+          gradient: 'from-indigo-950 via-slate-900 to-sky-950',
+        },
+      ],
+    };
+
+    const POSTER_GRADIENTS = [
+      'from-indigo-900 via-slate-900 to-violet-950',
+      'from-cyan-950 via-slate-900 to-blue-950',
+      'from-rose-950 via-slate-900 to-purple-950',
+      'from-emerald-950 via-slate-900 to-teal-950',
+      'from-amber-950 via-stone-900 to-slate-950',
+      'from-fuchsia-950 via-slate-900 to-indigo-950',
+    ];
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...structuredClone(DEFAULT_STATE), appTitle: 'Kütüphanen', brandLogo: '', theme: { surface: 'obsidian', accent: '#6366f1' }, customCategories: [], categoryOverrides: {}, deletedDefaultCategories: [], statusOverrides: {}, genreOverrides: {}, subHeaderImages: {} };
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.items) && Array.isArray(parsed.collections)) {
+          if (typeof parsed.appTitle !== 'string' || !parsed.appTitle.trim()) parsed.appTitle = 'Kütüphanen';
+          if (typeof parsed.brandLogo !== 'string') parsed.brandLogo = '';
+          if (!parsed.theme || typeof parsed.theme !== 'object') parsed.theme = { surface: 'obsidian', accent: '#6366f1' };
+          if (!Array.isArray(parsed.customCategories)) parsed.customCategories = [];
+          if (!parsed.categoryOverrides || typeof parsed.categoryOverrides !== 'object') parsed.categoryOverrides = {};
+          if (!Array.isArray(parsed.deletedDefaultCategories)) parsed.deletedDefaultCategories = [];
+          if (!parsed.statusOverrides || typeof parsed.statusOverrides !== 'object') parsed.statusOverrides = {};
+          if (!parsed.genreOverrides || typeof parsed.genreOverrides !== 'object') parsed.genreOverrides = {};
+          if (!parsed.subHeaderImages || typeof parsed.subHeaderImages !== 'object') parsed.subHeaderImages = {};
+          if (!parsed.subHeaderMeta || typeof parsed.subHeaderMeta !== 'object') parsed.subHeaderMeta = {};
+          return parsed;
+        }
+      } catch (e) {
+        // fallback to defaults
+      }
+      return { ...structuredClone(DEFAULT_STATE), appTitle: 'Kütüphanen', theme: { surface: 'obsidian', accent: '#6366f1' }, customCategories: [], categoryOverrides: {}, deletedDefaultCategories: [], statusOverrides: {}, genreOverrides: {}, subHeaderImages: {}, subHeaderMeta: {} };
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        // storage quota or blocked
+      }
+    }
+
+    let data = loadData();
+    let ui = {
+      currentView: 'home',
+      activeCategory: 'MOVIES',
+      activeStatus: 'All',
+      activeGenre: 'All',
+      activeCollection: null,
+      search: '',
+      sort: 'general_desc',
+      viewMode: 'grid',
+      editingItemId: null,
+      draftPoster: '',
+      draftCollectionColor: '#6366f1',
+      openCollectionFromItemModal: false,
+      pendingDeleteColId: null,
+      draftCatIcon: 'book',
+      draftCatAccent: '#8b5cf6',
+      pendingDeleteCatId: null,
+      editingSubOldName: null,
+      pendingDeleteSubName: null,
+      editingCategoryId: null,
+      editingGenreOldName: null,
+      pendingDeleteGenreName: null,
+      editingCollectionId: null,
+      draftCatCover: '',
+      draftSubCover: '',
+      quickIconTargetSub: null,
+      draftSubIcon: 'folder',
+      draftSubAccent: 'inherit',
+    };
+
+    const els = {};
+
+    function cacheEls() {
+      [
+        'brandBtn', 'brandLogoBtn', 'brandLogoImg', 'brandLogoFallbackIcon', 'brandLogoFileInput', 'homeView', 'homeTitleText', 'editHomeTitleBtn', 'homeTitleForm',
+        'homeTitleInput', 'cancelHomeTitleBtn', 'backToHomeLabel', 'subBreadcrumbHome',
+        'quickSubIconFileInput', 'subHeadersView', 'categoryView', 'backToHomeBtn', 'backToSubBtn',
+        'backToSubLabel', 'subBreadcrumbCat', 'openAddSubBtn', 'subHeaderGrid', 'crumbHomeBtn',
+        'crumbCatBtn', 'crumbSubLabel', 'subDetailHeader', 'subHeaderModal', 'subHeaderModalTitle',
+        'subHeaderModalSubtitle', 'closeSubHeaderModalBtn', 'subHeaderForm', 'subHeaderNameInput',
+        'cancelSubHeaderModalBtn', 'mainNav', 'openAddModalBtn', 'categoryHero', 'statusTabs',
+        'resultCount', 'genrePills', 'collectionPills', 'openCollectionModalBtn',
+        'searchInput', 'clearSearchBtn', 'sortSelect', 'viewGridBtn', 'viewListBtn',
+        'itemsContainer', 'itemModal', 'itemModalTitle', 'closeItemModalBtn',
+        'itemForm', 'itemIdInput', 'itemTitleInput',
+        'itemCategorySelect', 'modalStatusesList', 'modalGenresList', 'itemYearInput',
+        'itemGeneralScoreRange', 'itemGeneralScoreNumber', 'clearGeneralScoreBtn',
+        'itemMyScoreRange', 'itemMyScoreNumber', 'clearMyScoreBtn', 'modalCollectionsList',
+        'quickNewCollectionBtn', 'itemNotesInput', 'deleteItemBtn',
+        'confirmDeleteItemBtn', 'cancelDeleteItemBtn', 'cancelItemModalBtn',
+        'collectionModal', 'collectionModalSubtitle', 'closeCollectionModalBtn',
+        'collectionForm', 'collectionNameInput', 'collectionColorPicker',
+        'cancelCollectionModalBtn', 'collectionModalTitle', 'collectionModalSubmitBtn',
+        'openCategoryModalTopBtn', 'categoryCountBadge',
+        'categoryModal', 'catModalTitle', 'catModalSubtitle', 'catModalSubmitBtn',
+        'closeCategoryModalBtn', 'categoryForm', 'catNameInput',
+        'catSubtitleInput', 'catIconPicker', 'catColorPicker', 'catCustomColorInput',
+        'catColorHexInput', 'catColorPreviewBadge', 'catApplyColorToSubs', 'catStatusesInput',
+        'catGenresInput', 'cancelCategoryModalBtn',
+        'openAddGenreBtn', 'genreModal', 'genreModalTitle', 'genreModalSubtitle',
+        'closeGenreModalBtn', 'genreForm', 'genreNameInput', 'cancelGenreModalBtn',
+        'catCoverPreviewImg', 'catCoverPlaceholder', 'removeCatCoverBtn', 'catCoverFileInput', 'catCoverUrlInput',
+        'subCoverPreviewImg', 'subCoverPlaceholder', 'removeSubCoverBtn', 'subCoverFileInput', 'subCoverUrlInput',
+        'subIconPicker', 'subColorPicker', 'subCustomColorInput', 'subColorHexInput', 'subColorModeLabel',
+        'openBackupModalBtn', 'backupModal', 'closeBackupModalBtn', 'doneBackupBtn',
+        'backupItemCount', 'backupCatCount', 'backupSizeLabel', 'exportJsonBtn',
+        'exportCsvBtn', 'importJsonInput', 'backupStatusMsg', 'resetAllDataBtn',
+        'confirmResetAllBtn', 'cancelResetAllBtn',
+        'openThemeModalBtn', 'themeModal', 'closeThemeModalBtn', 'surfaceThemeGrid',
+        'accentThemeGrid', 'customAccentInput', 'resetThemeBtn', 'doneThemeBtn',
+        'toast', 'toastText',
+      ].forEach((id) => {
+        els[id] = document.getElementById(id);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getScoreStyle(score) {
+      if (score === null || score === undefined || score === '' || Number.isNaN(Number(score))) {
+        return 'bg-slate-900/90 text-slate-400 border-slate-700';
+      }
+      const n = Number(score);
+      if (n >= 85) return 'bg-emerald-500/90 text-slate-950 border-emerald-400';
+      if (n >= 70) return 'bg-amber-400/95 text-slate-950 border-amber-300';
+      if (n >= 50) return 'bg-sky-400/90 text-slate-950 border-sky-300';
+      return 'bg-rose-500/90 text-white border-rose-400';
+    }
+
+    function showToast(message) {
+      els.toastText.textContent = message;
+      els.toast.classList.remove('opacity-0', 'translate-y-4');
+      els.toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__listraToastTimer);
+      window.__listraToastTimer = setTimeout(() => {
+        els.toast.classList.add('opacity-0', 'translate-y-4');
+        els.toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function getCategoryItems(catId) {
+      return data.items.filter((i) => i.category === catId);
+    }
+
+    function getCategoryCollections(catId) {
+      return data.collections.filter((c) => c.category === catId);
+    }
+
+    function getItemStatuses(item) {
+      if (Array.isArray(item.statuses) && item.statuses.length) return item.statuses;
+      if (item.status && item.status !== 'All') return [item.status];
+      return [];
+    }
+
+    function getItemGenres(item) {
+      if (Array.isArray(item.genres) && item.genres.length) return item.genres;
+      if (item.genre && item.genre !== 'All') return [item.genre];
+      return [];
+    }
+
+    function getGeneralScore(item) {
+      if (item.generalScore !== undefined) {
+        return item.generalScore === null || item.generalScore === '' || Number.isNaN(Number(item.generalScore))
+          ? null
+          : Number(item.generalScore);
+      }
+      if (item.score !== undefined && item.score !== null && item.score !== '' && !Number.isNaN(Number(item.score))) {
+        return Number(item.score);
+      }
+      return null;
+    }
+
+    function getMyScore(item) {
+      if (item.myScore !== undefined && item.myScore !== null && item.myScore !== '' && !Number.isNaN(Number(item.myScore))) {
+        return Number(item.myScore);
+      }
+      return null;
+    }
+
+    function calcAvgScore(items, getter) {
+      const vals = items.map(getter).filter((v) => v !== null && v !== undefined);
+      return vals.length ? Math.round(vals.reduce((s, v) => s + v, 0) / vals.length) : '—';
+    }
+
+    function getFilteredItems() {
+      let list = getCategoryItems(ui.activeCategory);
+
+      if (ui.activeStatus !== 'All') {
+        list = list.filter((i) => getItemStatuses(i).includes(ui.activeStatus));
+      }
+      if (ui.activeGenre !== 'All') {
+        list = list.filter((i) => getItemGenres(i).includes(ui.activeGenre));
+      }
+      if (ui.activeCollection) {
+        list = list.filter((i) => Array.isArray(i.collections) && i.collections.includes(ui.activeCollection));
+      }
+      const q = ui.search.trim().toLowerCase();
+      if (q) {
+        list = list.filter((i) =>
+          i.title.toLowerCase().includes(q) ||
+          (i.notes || '').toLowerCase().includes(q) ||
+          getItemGenres(i).some((g) => g.toLowerCase().includes(q)) ||
+          getItemStatuses(i).some((s) => s.toLowerCase().includes(q))
+        );
+      }
+
+      list = [...list];
+      switch (ui.sort) {
+        case 'general_desc':
+        case 'score_desc':
+          list.sort((a, b) => {
+            const sa = getGeneralScore(a) ?? -1;
+            const sb = getGeneralScore(b) ?? -1;
+            if (sb !== sa) return sb - sa;
+            return a.title.localeCompare(b.title, 'tr');
+          });
+          break;
+        case 'general_asc':
+        case 'score_asc':
+          list.sort((a, b) => {
+            const sa = getGeneralScore(a) ?? 999;
+            const sb = getGeneralScore(b) ?? 999;
+            if (sa !== sb) return sa - sb;
+            return a.title.localeCompare(b.title, 'tr');
+          });
+          break;
+        case 'my_desc':
+          list.sort((a, b) => {
+            const sa = getMyScore(a) ?? -1;
+            const sb = getMyScore(b) ?? -1;
+            if (sb !== sa) return sb - sa;
+            return a.title.localeCompare(b.title, 'tr');
+          });
+          break;
+        case 'my_asc':
+          list.sort((a, b) => {
+            const sa = getMyScore(a) ?? 999;
+            const sb = getMyScore(b) ?? 999;
+            if (sa !== sb) return sa - sb;
+            return a.title.localeCompare(b.title, 'tr');
+          });
+          break;
+        case 'alpha_asc':
+          list.sort((a, b) => a.title.localeCompare(b.title, 'tr'));
+          break;
+        case 'alpha_desc':
+          list.sort((a, b) => b.title.localeCompare(a.title, 'tr'));
+          break;
+        case 'recent':
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          break;
+      }
+      return list;
+    }
+
+    function renderMainNav() {
+      const order = getCategoryOrder();
+      if (els.categoryCountBadge) {
+        els.categoryCountBadge.textContent = `${order.length} kategori`;
+      }
+      const cardsHtml = order.map((catId) => {
+        const cat = getCat(catId);
+        const stVars = getThemeStyleVars(cat.accentHex || resolveAccentHex(cat.accent));
+        const count = getCategoryItems(catId).length;
+        const colsCount = getCategoryCollections(catId).length;
+        const confirmingDel = ui.pendingDeleteCatId === catId;
+        const coverImg = cat.coverImage || '';
+        return `
+          <div class="group card-hover relative overflow-hidden flex flex-col justify-between min-h-[168px] sm:min-h-[190px] rounded-3xl border p-6 sm:p-7 text-left shadow-xl" style="background:${stVars.cardBg};border-color:${stVars.cardBorder};">
+            ${coverImg ? `<img src="${escapeHtml(coverImg)}" alt="${escapeHtml(cat.label)}" class="pointer-events-none absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-slate-950/40"></div>` : ''}
+            <div class="relative z-10 flex items-start justify-between gap-3 w-full">
+              <button type="button" data-cat="${escapeHtml(catId)}" class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border transition group-hover:scale-105" style="background:${stVars.iconBg};color:${stVars.iconColor};border-color:${stVars.iconBorder};">
+                <i data-lucide="${escapeHtml(cat.icon)}" class="h-7 w-7"></i>
+              </button>
+              <div class="flex items-center gap-1.5">
+                ${confirmingDel
+                  ? `<div class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/20 px-2.5 py-1 text-[11px] font-semibold text-rose-200">
+                       <span>Sil?</span>
+                       <button type="button" data-del-home-cat-confirm="${escapeHtml(catId)}" class="font-bold text-white underline hover:text-rose-200">Evet</button>
+                       <button type="button" data-del-home-cat-cancel="1" class="text-slate-300 hover:text-white">Hayır</button>
+                     </div>`
+                  : `<button type="button" data-edit-home-cat="${escapeHtml(catId)}" class="rounded-lg border border-white/10 bg-black/35 p-2 text-slate-300 backdrop-blur-sm transition hover:border-indigo-400 hover:text-white" title="Kategoriyi düzenle" aria-label="Kategoriyi düzenle">
+                       <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                     </button>
+                     <button type="button" data-del-home-cat="${escapeHtml(catId)}" class="rounded-lg border border-white/10 bg-black/35 p-2 text-slate-300 backdrop-blur-sm transition hover:border-rose-500/60 hover:text-rose-400" title="Kategoriyi sil" aria-label="Kategoriyi sil">
+                       <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                     </button>`
+                }
+              </div>
+            </div>
+            <button type="button" data-cat="${escapeHtml(catId)}" class="relative z-10 mt-6 flex items-end justify-between gap-3 w-full text-left">
+              <div class="min-w-0">
+                <span class="block truncate text-2xl sm:text-3xl font-extrabold tracking-tight text-white">${escapeHtml(cat.label)}</span>
+                <span class="mt-1 block truncate text-xs sm:text-sm font-medium text-slate-400">${escapeHtml(cat.trLabel || 'Özel Liste')} • ${count} içerik${colsCount ? ` • ${colsCount} kol.` : ''}</span>
+              </div>
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition group-hover:translate-x-1 group-hover:bg-white/15 group-hover:text-white">
+                <i data-lucide="chevron-right" class="h-5 w-5"></i>
+              </span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const addBtnHtml = `
+        <button
+          type="button"
+          id="addNewCategoryCardBtn"
+          class="group flex flex-col items-center justify-center gap-3 min-h-[168px] sm:min-h-[190px] rounded-3xl border-2 border-dashed border-slate-700/90 bg-slate-900/35 p-6 text-slate-400 transition hover:border-indigo-400 hover:bg-indigo-500/10 hover:text-indigo-200 active:scale-[0.99]"
+        >
+          <span class="flex h-14 w-14 items-center justify-center rounded-2xl border border-dashed border-slate-600 bg-slate-900/70 transition group-hover:border-indigo-400 group-hover:scale-105">
+            <i data-lucide="plus" class="h-7 w-7"></i>
+          </span>
+          <span class="text-lg font-bold tracking-tight">Yeni Kategori</span>
+        </button>
+      `;
+
+      els.mainNav.innerHTML = cardsHtml + addBtnHtml;
+    }
+
+    function renderHero() {
+      const cat = getCat(ui.activeCategory);
+      const items = getCategoryItems(ui.activeCategory);
+      const cols = getCategoryCollections(ui.activeCategory);
+      const avgGen = calcAvgScore(items, getGeneralScore);
+      const avgMy = calcAvgScore(items, getMyScore);
+      const stVars = getThemeStyleVars(cat.accentHex || resolveAccentHex(cat.accent));
+      const confirmingDel = ui.pendingDeleteCatId === cat.id;
+
+      els.categoryHero.className = 'relative overflow-hidden mb-6 rounded-2xl border p-5 sm:p-6 shadow-xl';
+      els.categoryHero.style.background = stVars.cardBg;
+      els.categoryHero.style.borderColor = stVars.cardBorder;
+      els.categoryHero.innerHTML = `
+        ${cat.coverImage ? `<img src="${escapeHtml(cat.coverImage)}" alt="${escapeHtml(cat.label)}" class="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/80 to-slate-950/65"></div>` : ''}
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border" style="background:${stVars.iconBg};color:${stVars.iconColor};border-color:${stVars.iconBorder};">
+              <i data-lucide="${escapeHtml(cat.icon)}" class="h-6 w-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">${escapeHtml(cat.label)}</h1>
+                ${cat.trLabel ? `<span class="text-sm font-medium text-slate-400">${escapeHtml(cat.trLabel)}</span>` : ''}
+                ${confirmingDel
+                  ? `<span class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-300">
+                       Kategoriyi ve içindekileri sil?
+                       <button type="button" data-del-cat-confirm="${escapeHtml(cat.id)}" class="font-bold text-white underline hover:text-rose-200">Evet</button>
+                       <button type="button" data-del-cat-cancel="1" class="text-slate-300 hover:text-white">Hayır</button>
+                     </span>`
+                  : `<button type="button" data-edit-cat="${escapeHtml(cat.id)}" class="inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-900/60 px-2 py-1 text-[11px] font-medium text-slate-300 transition hover:border-indigo-400 hover:text-white" title="Kategoriyi düzenle">
+                       <i data-lucide="pencil" class="h-3 w-3"></i>
+                       <span>Düzenle</span>
+                     </button>
+                     <button type="button" data-del-cat="${escapeHtml(cat.id)}" class="inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-900/60 px-2 py-1 text-[11px] font-medium text-slate-400 transition hover:border-rose-500/50 hover:text-rose-400" title="Kategoriyi sil">
+                       <i data-lucide="trash-2" class="h-3 w-3"></i>
+                       <span>Sil</span>
+                     </button>`
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="rounded-xl border border-slate-800/90 bg-slate-950/60 px-3.5 py-2.5 text-center">
+              <div class="text-lg sm:text-xl font-extrabold text-white">${items.length}</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Toplam</div>
+            </div>
+            <div class="rounded-xl border border-slate-800/90 bg-slate-950/60 px-3.5 py-2.5 text-center">
+              <div class="text-lg sm:text-xl font-extrabold text-white">${avgGen}</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Ort. Genel</div>
+            </div>
+            <div class="rounded-xl border border-slate-800/90 bg-slate-950/60 px-3.5 py-2.5 text-center">
+              <div class="text-lg sm:text-xl font-extrabold text-white">${avgMy}</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Ort. Benim</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getSubIcon(name) {
+      const lower = String(name || '').toLowerCase();
+      if (lower === 'all') return 'layers';
+      if (lower.includes('watch') && lower.includes('list')) return 'bookmark';
+      if (lower.includes('plan') || lower.includes('wish') || lower.includes('backlog')) return 'clock';
+      if (lower.includes('fav')) return 'heart';
+      if (lower.includes('hold') || lower.includes('pause') || lower.includes('ara')) return 'pause-circle';
+      if (lower.includes('comp') || lower.includes('watched') || lower.includes('bitti')) return 'check-circle-2';
+      if (lower.includes('watching') || lower.includes('playing') || lower.includes('reading')) return 'play-circle';
+      return 'folder';
+    }
+
+    function getSubMeta(catId, statusName) {
+      const cat = getCat(catId);
+      const saved = (data.subHeaderMeta && data.subHeaderMeta[catId] && data.subHeaderMeta[catId][statusName]) || {};
+      const icon = saved.icon || getSubIcon(statusName);
+      const isInherited = !saved.accent || saved.accent === 'inherit';
+      const rawAccent = isInherited ? (cat.accentHex || cat.accent || '#6366f1') : saved.accent;
+      const accentHex = resolveAccentHex(rawAccent);
+      const theme = ACCENT_THEMES[rawAccent] || ACCENT_THEMES.indigo;
+      return { icon, accent: isInherited ? 'inherit' : rawAccent, accentHex, isInherited, theme };
+    }
+
+    function renderSubHeadersView() {
+      const cat = getCat(ui.activeCategory);
+      const catItems = getCategoryItems(ui.activeCategory);
+      els.subBreadcrumbCat.textContent = cat.label;
+
+      const cardsHtml = cat.statuses.map((st) => {
+        const isAll = st === 'All';
+        const meta = getSubMeta(ui.activeCategory, st);
+        const itemsForSub = isAll ? catItems : catItems.filter((i) => getItemStatuses(i).includes(st));
+        const avgGen = calcAvgScore(itemsForSub, getGeneralScore);
+        const avgMy = calcAvgScore(itemsForSub, getMyScore);
+        const stVars = getThemeStyleVars(meta.accentHex);
+        const confirming = ui.pendingDeleteSubName === st;
+        const subImg = (data.subHeaderImages && data.subHeaderImages[ui.activeCategory] && data.subHeaderImages[ui.activeCategory][st]) || '';
+
+        return `
+          <div class="group relative overflow-hidden flex flex-col justify-between min-h-[152px] rounded-3xl border p-5 shadow-xl transition" style="background:${stVars.cardBg};border-color:${stVars.cardBorder};">
+            ${subImg ? `<img src="${escapeHtml(subImg)}" alt="${escapeHtml(st)}" class="pointer-events-none absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-slate-950/40"></div>` : ''}
+            <div class="relative z-10 flex items-start justify-between gap-2">
+              <button type="button" data-upload-sub-icon="${escapeHtml(st)}" title="İkona görsel yükle" aria-label="İkona görsel yükle" class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border transition hover:scale-105" style="background:${stVars.iconBg};color:${stVars.iconColor};border-color:${stVars.iconBorder};">
+                ${subImg
+                  ? `<img src="${escapeHtml(subImg)}" alt="${escapeHtml(st)}" class="h-full w-full object-cover" />`
+                  : `<i data-lucide="${escapeHtml(meta.icon)}" class="h-6 w-6"></i>`
+                }
+                <span class="absolute inset-0 flex items-center justify-center bg-black/55 opacity-0 transition hover:opacity-100 text-white">
+                  <i data-lucide="camera" class="h-4 w-4"></i>
+                </span>
+              </button>
+              <div class="flex items-center gap-1.5">
+                ${!isAll ? (confirming
+                  ? `<div class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-300">
+                       <span>Sil?</span>
+                       <button type="button" data-del-sub-confirm="${escapeHtml(st)}" class="font-bold text-white underline hover:text-rose-200">Evet</button>
+                       <button type="button" data-del-sub-cancel="1" class="text-slate-300 hover:text-white">Hayır</button>
+                     </div>`
+                  : `<button type="button" data-edit-sub="${escapeHtml(st)}" class="rounded-lg border border-white/10 bg-black/35 p-1.5 text-slate-300 backdrop-blur-sm transition hover:border-indigo-400 hover:text-white" title="Düzenle" aria-label="Düzenle">
+                       <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                     </button>
+                     <button type="button" data-del-sub="${escapeHtml(st)}" class="rounded-lg border border-white/10 bg-black/35 p-1.5 text-slate-300 backdrop-blur-sm transition hover:border-rose-500/60 hover:text-rose-400" title="Listeyi sil" aria-label="Listeyi sil">
+                       <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                     </button>`
+                ) : `<button type="button" data-edit-sub="All" class="rounded-lg border border-white/10 bg-black/35 p-1.5 text-slate-300 backdrop-blur-sm transition hover:border-indigo-400 hover:text-white" title="Düzenle" aria-label="Düzenle">
+                       <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                     </button>`}
+              </div>
+            </div>
+
+            <button type="button" data-open-sub="${escapeHtml(st)}" class="relative z-10 mt-5 flex items-end justify-between gap-3 text-left w-full">
+              <div class="min-w-0">
+                <span class="block truncate text-xl sm:text-2xl font-extrabold tracking-tight text-white group-hover:text-indigo-200 transition">${escapeHtml(st)}</span>
+                <span class="mt-1 block text-xs text-slate-400">${itemsForSub.length} içerik • Genel: ${avgGen}${avgMy !== '—' ? ` • Benim: ${avgMy}` : ''}</span>
+              </div>
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition group-hover:translate-x-1 group-hover:bg-white/15 group-hover:text-white">
+                <i data-lucide="chevron-right" class="h-4 w-4"></i>
+              </span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const addSubCard = `
+        <button type="button" id="addSubHeaderCardBtn" class="group flex flex-col items-center justify-center gap-2.5 min-h-[152px] rounded-3xl border-2 border-dashed border-slate-700/90 bg-slate-900/35 p-5 text-slate-400 transition hover:border-indigo-400 hover:bg-indigo-500/10 hover:text-indigo-200 active:scale-[0.99]">
+          <span class="flex h-12 w-12 items-center justify-center rounded-2xl border border-dashed border-slate-600 bg-slate-900/70 transition group-hover:border-indigo-400 group-hover:scale-105">
+            <i data-lucide="plus" class="h-6 w-6"></i>
+          </span>
+          <span class="text-base font-bold">Yeni Liste</span>
+        </button>
+      `;
+
+      els.subHeaderGrid.innerHTML = cardsHtml + addSubCard;
+    }
+
+    function renderSubDetailHeader() {
+      const cat = getCat(ui.activeCategory);
+      const items = getFilteredItems();
+      const avgGen = calcAvgScore(items, getGeneralScore);
+      const avgMy = calcAvgScore(items, getMyScore);
+      els.backToSubLabel.textContent = cat.label;
+      els.crumbCatBtn.textContent = cat.label;
+      els.crumbSubLabel.textContent = ui.activeStatus;
+
+      const activeSubImg = (data.subHeaderImages && data.subHeaderImages[ui.activeCategory] && data.subHeaderImages[ui.activeCategory][ui.activeStatus]) || '';
+      const activeSubMeta = getSubMeta(ui.activeCategory, ui.activeStatus);
+      const stVars = getThemeStyleVars(activeSubMeta.accentHex);
+      els.subDetailHeader.innerHTML = `
+        <div class="flex items-center gap-3.5">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border" style="background:${stVars.iconBg};color:${stVars.iconColor};border-color:${stVars.iconBorder};">
+            ${activeSubImg
+              ? `<img src="${escapeHtml(activeSubImg)}" alt="${escapeHtml(ui.activeStatus)}" class="h-full w-full object-cover" />`
+              : `<i data-lucide="${escapeHtml(activeSubMeta.icon)}" class="h-5 w-5"></i>`
+            }
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">${escapeHtml(ui.activeStatus)}</h2>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs font-semibold text-slate-200">${items.length} içerik</span>
+          <span class="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs font-semibold text-slate-200">Genel: ${avgGen}</span>
+          <span class="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs font-semibold text-slate-200">Benim: ${avgMy}</span>
+        </div>
+      `;
+    }
+
+    function renderFilters() {
+      const cat = getCat(ui.activeCategory);
+      const catItems = getCategoryItems(ui.activeCategory);
+
+      // Status Tabs
+      const catTabVars = getThemeStyleVars(cat.accentHex || resolveAccentHex(cat.accent));
+      els.statusTabs.innerHTML = cat.statuses.map((st) => {
+        const count = st === 'All' ? catItems.length : catItems.filter((i) => getItemStatuses(i).includes(st)).length;
+        const active = ui.activeStatus === st;
+        return `
+          <button
+            type="button"
+            data-status="${escapeHtml(st)}"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+              active
+                ? ''
+                : 'border-transparent bg-slate-900/50 text-slate-400 hover:bg-slate-800/80 hover:text-slate-200'
+            }"
+            ${active ? `style="background:${catTabVars.tabActiveBg};border-color:${catTabVars.tabActiveBorder};color:${catTabVars.tabActiveText};"` : ''}
+          >
+            <span>${escapeHtml(cat.statusLabels[st] || st)}</span>
+            <span class="text-[10px] opacity-75">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Genre Pills (with Rename & Delete on non-All genres)
+      els.genrePills.innerHTML = cat.genres.map((genre) => {
+        const active = ui.activeGenre === genre;
+        const isAll = genre === 'All';
+        const confirming = ui.pendingDeleteGenreName === genre;
+        if (isAll) {
+          return `
+            <button
+              type="button"
+              data-genre="All"
+              class="shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                active
+                  ? 'border-white/80 bg-white text-slate-950 shadow-sm font-semibold'
+                  : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:border-slate-600 hover:text-slate-100'
+              }"
+            >All</button>
+          `;
+        }
+        return `
+          <div class="inline-flex shrink-0 items-center rounded-full border transition ${
+            active
+              ? 'border-white/80 bg-white text-slate-950 shadow-sm font-semibold'
+              : 'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-600'
+          }">
+            <button type="button" data-genre="${escapeHtml(genre)}" class="pl-3.5 pr-2 py-1.5 text-xs">
+              ${escapeHtml(genre)}
+            </button>
+            ${confirming
+              ? `<button type="button" data-del-genre-confirm="${escapeHtml(genre)}" class="border-l border-current/20 px-2 py-1.5 text-[10px] font-bold text-rose-500">Sil?</button>
+                 <button type="button" data-del-genre-cancel="1" class="pr-2.5 py-1.5 text-[10px] opacity-70">✕</button>`
+              : `<button type="button" data-edit-genre="${escapeHtml(genre)}" class="px-1.5 py-1.5 opacity-80 hover:opacity-100 hover:text-indigo-400 transition" title="Türü düzenle" aria-label="Türü yeniden adlandır">
+                   <i data-lucide="pencil" class="h-3 w-3"></i>
+                 </button>
+                 <button type="button" data-del-genre="${escapeHtml(genre)}" class="pr-2.5 pl-1 py-1.5 opacity-80 hover:text-rose-500 hover:opacity-100 transition" title="Türü sil" aria-label="Türü sil">
+                   <i data-lucide="trash-2" class="h-3 w-3"></i>
+                 </button>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      // Collection Pills
+      const cols = getCategoryCollections(ui.activeCategory);
+      const allActive = ui.activeCollection === null;
+      let colHtml = `
+        <button
+          type="button"
+          data-col=""
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+            allActive
+              ? 'border-slate-400 bg-slate-800 text-white font-semibold'
+              : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-600 hover:text-slate-200'
+          }"
+        >
+          <span>Tüm Koleksiyonlar</span>
+        </button>
+      `;
+
+      colHtml += cols.map((col) => {
+        const active = ui.activeCollection === col.id;
+        const count = catItems.filter((i) => Array.isArray(i.collections) && i.collections.includes(col.id)).length;
+        const confirming = ui.pendingDeleteColId === col.id;
+        return `
+          <div class="inline-flex shrink-0 items-center rounded-xl border transition ${
+            active
+              ? 'border-slate-300/70 bg-slate-800 text-white'
+              : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-600'
+          }">
+            <button type="button" data-col="${col.id}" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium">
+              <span class="h-2 w-2 rounded-full" style="background:${escapeHtml(col.color)}"></span>
+              <span>${escapeHtml(col.name)}</span>
+              <span class="text-[10px] text-slate-400">${count}</span>
+            </button>
+            ${confirming
+              ? `<button type="button" data-del-col-confirm="${col.id}" class="border-l border-slate-700 px-2 py-1.5 text-[10px] font-bold text-rose-400 hover:text-rose-300">Sil?</button>
+                 <button type="button" data-del-col-cancel="${col.id}" class="pr-2 py-1.5 text-[10px] text-slate-400 hover:text-slate-200">✕</button>`
+              : `<button type="button" data-edit-col="${col.id}" class="border-l border-slate-800 px-2 py-1.5 text-slate-500 hover:text-indigo-300 transition" title="Koleksiyonu düzenle" aria-label="Koleksiyonu düzenle">
+                   <i data-lucide="pencil" class="h-3 w-3"></i>
+                 </button>
+                 <button type="button" data-del-col="${col.id}" class="border-l border-slate-800 px-2 py-1.5 text-slate-500 hover:text-rose-400 transition" title="Koleksiyonu sil" aria-label="Koleksiyonu sil">
+                   <i data-lucide="x" class="h-3 w-3"></i>
+                 </button>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      if (!cols.length) {
+        colHtml += `<span class="text-xs text-slate-500 px-2">Henüz koleksiyon yok — sağ üstten oluşturabilirsin.</span>`;
+      }
+      els.collectionPills.innerHTML = colHtml;
+
+      // View Toggle Styling
+      els.viewGridBtn.className = `rounded-lg p-1.5 transition ${ui.viewMode === 'grid' ? 'bg-slate-800 text-white' : 'text-slate-500 hover:text-slate-200'}`;
+      els.viewListBtn.className = `rounded-lg p-1.5 transition ${ui.viewMode === 'list' ? 'bg-slate-800 text-white' : 'text-slate-500 hover:text-slate-200'}`;
+    }
+
+    function renderPosterInner(item, cat) {
+      if (item.image) {
+        return `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />`;
+      }
+      const grad = item.gradient || POSTER_GRADIENTS[0];
+      return `
+        <div class="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br ${grad} p-4 text-center relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.12),transparent_55%)]"></div>
+          <i data-lucide="${cat.icon}" class="relative h-10 w-10 text-white/30 mb-3"></i>
+          <span class="relative text-sm font-bold text-white/90 leading-snug line-clamp-3">${escapeHtml(item.title)}</span>
+          <span class="relative mt-2 rounded-full bg-black/30 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/70">${escapeHtml(item.genre)}</span>
+        </div>
+      `;
+    }
+
+    function renderItems() {
+      const cat = getCat(ui.activeCategory);
+      const items = getFilteredItems();
+      els.resultCount.textContent = `${items.length} içerik`;
+
+      if (!items.length) {
+        els.itemsContainer.innerHTML = `
+          <div class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/35 px-6 py-16 text-center">
+            <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-800/80 text-slate-400">
+              <i data-lucide="${cat.icon}" class="h-6 w-6"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-200">Bu filtrede içerik bulunamadı</h3>
+            <p class="mt-1 max-w-sm text-xs sm:text-sm text-slate-500"></p>
+            <div class="mt-5 flex items-center gap-2.5">
+              <button id="emptyResetBtn" type="button" class="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition">Filtreleri Temizle</button>
+              <button id="emptyAddBtn" type="button" class="rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 transition">+ Yeni Ekle</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (ui.viewMode === 'list') {
+        els.itemsContainer.innerHTML = `
+          <div class="space-y-2.5">
+            ${items.map((item) => {
+              const genScore = getGeneralScore(item);
+              const myScore = getMyScore(item);
+              const genText = genScore === null ? '—' : genScore;
+              const myText = myScore === null ? '—' : myScore;
+              const statusBadges = getItemStatuses(item)
+                .map((s) => `<span class="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-200">${escapeHtml(s)}</span>`)
+                .join('');
+              const genreBadges = getItemGenres(item)
+                .map((g) => `<span class="rounded-md border border-slate-700/80 px-2 py-0.5 text-[11px] text-slate-400">${escapeHtml(g)}</span>`)
+                .join('');
+              const colBadges = (item.collections || [])
+                .map((cid) => data.collections.find((c) => c.id === cid))
+                .filter(Boolean)
+                .map((c) => `<span class="inline-flex items-center gap-1 rounded-full border border-slate-700/80 bg-slate-900 px-2 py-0.5 text-[10px] text-slate-300"><span class="h-1.5 w-1.5 rounded-full" style="background:${escapeHtml(c.color)}"></span>${escapeHtml(c.name)}</span>`)
+                .join('');
+              return `
+                <button type="button" data-edit-item="${item.id}" class="group flex w-full items-center gap-4 rounded-2xl border border-slate-800/80 bg-slate-900/65 p-4 text-left transition hover:border-slate-600 hover:bg-slate-900">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="truncate text-sm sm:text-base font-bold text-white group-hover:text-indigo-200 transition">${escapeHtml(item.title)}</h3>
+                      ${item.year ? `<span class="text-xs text-slate-500">(${escapeHtml(item.year)})</span>` : ''}
+                    </div>
+                    <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+                      ${statusBadges}
+                      ${genreBadges}
+                      ${colBadges}
+                    </div>
+                    ${item.notes ? `<p class="mt-1.5 truncate text-xs text-slate-400">${escapeHtml(item.notes)}</p>` : ''}
+                  </div>
+                  <div class="shrink-0 flex items-center gap-2">
+                    <div class="flex flex-col items-center gap-0.5">
+                      <span class="inline-flex min-w-[40px] items-center justify-center rounded-xl border px-2 py-1 text-xs font-extrabold ${getScoreStyle(genScore)}">${genText}</span>
+                      <span class="text-[9px] font-semibold uppercase tracking-wide text-slate-500">Genel</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-0.5">
+                      <span class="inline-flex min-w-[40px] items-center justify-center rounded-xl border px-2 py-1 text-xs font-extrabold ${myScore === null ? 'border-dashed border-slate-700 bg-slate-950/60 text-slate-500' : getScoreStyle(myScore)}">${myText}</span>
+                      <span class="text-[9px] font-semibold uppercase tracking-wide text-indigo-300">Benim</span>
+                    </div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // Text-Only Card Grid View
+      els.itemsContainer.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          ${items.map((item) => {
+            const genScore = getGeneralScore(item);
+            const myScore = getMyScore(item);
+            const genText = genScore === null ? '—' : genScore;
+            const myText = myScore === null ? '—' : myScore;
+            const statusBadges = getItemStatuses(item)
+              .map((s) => `<span class="rounded-lg bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold text-slate-200">${escapeHtml(s)}</span>`)
+              .join('');
+            const genreBadges = getItemGenres(item)
+              .map((g) => `<span class="rounded-lg border border-slate-700/80 px-2 py-0.5 text-[10px] font-medium text-slate-400">${escapeHtml(g)}</span>`)
+              .join('');
+            const colBadges = (item.collections || [])
+              .map((cid) => data.collections.find((c) => c.id === cid))
+              .filter(Boolean)
+              .map((c) => `<span class="inline-flex items-center gap-1 rounded-full border border-slate-700/80 bg-slate-950/60 px-2 py-0.5 text-[10px] text-slate-300"><span class="h-1.5 w-1.5 rounded-full" style="background:${escapeHtml(c.color)}"></span>${escapeHtml(c.name)}</span>`)
+              .join('');
+            return `
+              <button type="button" data-edit-item="${item.id}" class="group card-hover flex flex-col justify-between gap-3 rounded-2xl border border-slate-800/85 bg-slate-900/70 p-4 text-left hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <div class="flex items-start justify-between gap-2.5 w-full">
+                  <div class="min-w-0">
+                    <h3 class="text-base font-bold text-white leading-snug group-hover:text-indigo-200 transition">${escapeHtml(item.title)}</h3>
+                    ${item.year ? `<span class="mt-0.5 block text-xs text-slate-500">${escapeHtml(item.year)}</span>` : ''}
+                  </div>
+                  <div class="shrink-0 flex items-center gap-1.5">
+                    <div class="flex flex-col items-center gap-0.5">
+                      <span class="inline-flex min-w-[36px] items-center justify-center rounded-lg border px-1.5 py-0.5 text-xs font-extrabold ${getScoreStyle(genScore)}">${genText}</span>
+                      <span class="text-[9px] font-semibold uppercase tracking-wide text-slate-500">Genel</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-0.5">
+                      <span class="inline-flex min-w-[36px] items-center justify-center rounded-lg border px-1.5 py-0.5 text-xs font-extrabold ${myScore === null ? 'border-dashed border-slate-700 bg-slate-950/60 text-slate-500' : getScoreStyle(myScore)}">${myText}</span>
+                      <span class="text-[9px] font-semibold uppercase tracking-wide text-indigo-300">Benim</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  ${(statusBadges || genreBadges) ? `<div class="flex flex-wrap gap-1.5">${statusBadges}${genreBadges}</div>` : ''}
+                  ${colBadges ? `<div class="flex flex-wrap gap-1.5">${colBadges}</div>` : ''}
+                  ${item.notes ? `<p class="line-clamp-2 text-xs text-slate-400 leading-relaxed">${escapeHtml(item.notes)}</p>` : ''}
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function getAppTitle() {
+      return (data.appTitle && data.appTitle.trim()) || 'Kütüphanen';
+    }
+
+    const DEFAULT_BRAND_LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCACAAIADASIAAhEBAxEB/8QAHQAAAgIDAQEBAAAAAAAAAAAAAgMBBAAGBwUICf/EAEIQAAEDAwMDAQQEBxEBAAAAAAEAAgMEBREGEiEHMUFRCBMiYRQjMnEVF4GRssHSCRglKDNCREdSYnaTlKOxs9Hh/8QAGwEAAgMBAQEAAAAAAAAAAAAAAAECAwYFBAf/xAAsEQACAQMCBQIFBQAAAAAAAAAAAQIDBBEFIQYSMUFRE0IicYGRsTJhwfDx/9oADAMBAAIRAxEAPwD4W8LAp8LAMr3FZgGUYGFI7YCIN9UCIAJRBqMNx3RAeikkAG35KdpRhpU7D6J4AXtKjb8k7Yo2lGAEbUJBCeQhLUmgEEAoSMJpb6ISPBUQFrFJGFgQMgDJwmAcYUNGAmNHlAjGt5+aYB48rGjH3prWgBTSAhrPJRho9EbW5TWR57BWKORCtp9FIYSrkdOXeFchtz5XhrGOcTwABklXRoSl0BrB5Huj6LDGVtsekr1IQ1tnr3E9gKZ5/UgrdJ3qhpjUVlor6eIHBkmpnsaCfmRhWTs6kOqPPUrRg8SeDUXRpTmYK9WekLCRhU3x4HIXlccFsZ5Kbglub+dWXNSnBVtExBAPCHGCUxw8qMcKAzAMnCa0eUDQmtHYJoYbWprQhaE1g5ViRF+BjGZwFegp9xHCTBHlwW+aP03TXWCqqq2SVsEAa0NiIDnOcCRyQcABp8LrafYzuqqpU1uyyEcvB6fTbpvUau1PS09dFV0tscySaSqZHgOawZ2scRjJOBnnHPou70XRnQtvndLTRXTLmFh31YOAe+Pg4VzS8UdLdaCmi/k4bdsj+TRG3AWyVNJVT1JliulTTtIA93G1pA+fIWyt9NhbNeeuS2rKNKOe5o7LdS6blioaJ1Q6Jr5MGaXe4DIIGcDjkrbqKWgu9tms9wi95TVkT4JmOP2muaQf/QfUBardYZILmY5aqSoIe52+QAEZxxx9ybb6t1PdIASR8YBXeqW3r2qT3eGYPi7UadSjCHuXc431c6cW3SDLXW2ieofSVzHgxVDg98b2bc4cAMghw7jIIK43URbXlfUHXtm/TOnM+DP+jGvmmtZh5Xy/U6MadVqK2Pbw7eTubSNSby9/y0eQ9vKQ9vKtSD4kl4yFymjSxZXcPKADBwmkeEBCqZIxo7Jre6W3uExndSQDgmxjnKWO6dH6K2JEv0o+IBdT0KMafuQ9Xx/ovXLKY/GF1HRDv4Erx/eZ+i5bLhVZvIfX8MvpnddPPxe6Tn+hEf7bV7dY2xurnOrpomz4GQ6UtOPHAK1Sz10NDcqKoqn7IvcCNzz2blgwT8ltYvNgc7LrpbifUyNJWquIuE8vwZ7V7udNNJM1+Sht7ru76JWU8cBOcl+7B9eVdqtM1EcsL6aUyMa4OBccnvnv6L2o7tYM8XK2/wCY1Wm3izhpc670IYBkn3zcABeaVxOLUlLGD5Fr+p15SwoN/RnKuvTdmn7A0+HT/wDEa+aK7mRy77101XZLt+CrfaLhDWupRLJLLA7dGC/aA0O7E/CScdshfP1W/c8rB6rOMq0nF5PoHBVOrHTKXrRcZb7PZ/qf8HmSDlKITn90px5XHZtkV3DBQEd02Tulnuq2TIamM7pTT2TG90kBYHdNYeUkFMacFWogX4HYcCui6FudFBHV0lVUMikl2OYZHBrTjIIyfPIXM434+9XYaks8rt6TqLsq0a0VnH+FtOfK8nfYNRPhpmU7a+1zMYNodLIC7HgZDhlWI78CeZrJ+WQftrgzK8gd00XB3qtPLidT9i+7PBe26rrGcH0DFqCJoy6exfllH7a1PVXUaoDam12w0HuHx+7kqIGEk5HxBriTx4yB6rlTri4hVJqxz88rl32uSrQ5IrH3OBS4coqt6tT4vmkWa2udK45K8eWTJJRSSE+VXcc8LL1JZZo6VJQWEKcluPKN55Sz2VLLkJf9ooD3ROPKDKrkTAaU0Hykg8pjT4UUBYaeEYKQ04TgVYmRaNw6Yaft+rus+k9K3UzNoLrdqeiqDA/ZII5HhrtrsHBweDhbD120RZem3tCai0Tp59W+2W58LYTVyiSU74I5DucAM8vPjthUehB/jQdPP8RUX/a1dk9pvpF1U1J7V2rb5p7p3qS6WyolpzDWUlC+SKQNpomktcODggj7wUc/LPr2H2NA1Vpazx+z306udk6camoL9dZ5Ip7zNIJaa7uOdjaeNr3OLsgYGxuACPiJyvJ1J0Q6vaP0k7U+pun95t1pjaHy1UjGOEDT5ka1xcwfNwGPK+lIay/232dfZgrtL2KC93qnukslPbZp2QCoc2Kbcze8gNdt3YJ/nAcHstsutjf1Bi6n1ljuHVPppqRtBLLe6G+7aiz1LRG7dGxzt7NhAcMxObhrsgEcKKuJL+/uPlPnvV3svaw0x7OVm6lNp7tUXCVklReLS+mjaLXTsZI8zOeH5cNrGnt2d8loFT0R6uUluq6+p0Bd4aSjt34WqKiQMEcdLhx94XbsdmuO37WGnhd46jz6xu/7l/01uVpqL7WMa6oN2np5pZCKYNqWn6Q4HmMYa07vhGAPRXfa61fq6ib0z0VZNS1trtV10/GKmmgnMMVQ6Qxw/Xbfts2nGDkYLuOURrT6fMTij57tfQbrLfdHM1VaenF9q7VJH76KdkTQ6VmMhzIy4PcCOxDTnxlc3kDmPcx7XNcCQWuGCD5BHhfpRp+w1umPat0pYL7d+rOtNRUlvLpr3I6OksNPCY35zHG0Nfh3GCSdxZySBj4R66RxQe031CihY1kbdQ1uGtGAPrnH9aIVXJ4YOOEc/clvOGoifKU92SpNiigCe5SyecInHwl5ycqtkgGnIRtPhJzg5TAcjISAeDnnymNdhV2u/OmA5+9TTEepa7pcLLeqS8Witmoq+jmbPTVMDtr4ZGnLXtPggroP74jrmf62dV/63/4uWtcUwOypbPqLD7Gy1WutYV2nbTYavU10ltlnk99baUzkMo38/FFjBaeTyD5Xu3/rX1Y1Tpl2ndRdRNQ3K1vaGyUs9UdsoHh+AC8fJxK5/lTlPbwLc2y19S9e2TRFdo60awu9Hp+vbIyqtcU/1ErZBiQFpzgOBIOMZ8qlqXWeqtYy0cmqtQV94dRQfRaU1km/3MX9hvoOAtfysz80bdQOg/jz6x/g2gt/4zdT/R7e5r6Vn00/VFow3nu7APG4nC0m6XS4Xq9Vd4u9bNW19ZK6eoqZ3bnyyOOXOcfJJVMuAS3PylsiWPJL3Z+5KJwsJS3OUWwMcfCAnAWE4CDOSoDIWA4KnChAxgPlGHeqSM54Rg5QIcHIgfQpQJ8IgU0wGBxCLeUsZ9VmSpcwDN6guKHn5KCfmjmAkn1KEu9FBQOyfKjkDC70Qk+qwkBAckpAYTlYFmFICBn/2Q==';
+
+    function syncBrandLogo() {
+      const logo = data.brandLogo || DEFAULT_BRAND_LOGO;
+      if (!els.brandLogoImg || !els.brandLogoFallbackIcon) return;
+      if (logo) {
+        els.brandLogoImg.src = logo;
+        els.brandLogoImg.classList.remove('hidden');
+        els.brandLogoFallbackIcon.classList.add('hidden');
+      } else {
+        els.brandLogoImg.src = '';
+        els.brandLogoImg.classList.add('hidden');
+        els.brandLogoFallbackIcon.classList.remove('hidden');
+      }
+    }
+
+    function syncAppTitle() {
+      const title = getAppTitle();
+      if (els.homeTitleText) els.homeTitleText.textContent = title;
+      if (els.backToHomeLabel) els.backToHomeLabel.textContent = title;
+      if (els.subBreadcrumbHome) els.subBreadcrumbHome.textContent = title;
+      if (els.crumbHomeBtn) els.crumbHomeBtn.textContent = title;
+      syncBrandLogo();
+    }
+
+    function renderAll() {
+      syncAppTitle();
+      const isHome = ui.currentView === 'home';
+      const isSubGrid = ui.currentView === 'category';
+      const isItems = ui.currentView === 'items';
+
+      els.homeView.classList.toggle('hidden', !isHome);
+      els.subHeadersView.classList.toggle('hidden', !isSubGrid);
+      els.categoryView.classList.toggle('hidden', !isItems);
+
+      els.openCategoryModalTopBtn.classList.toggle('hidden', !isHome);
+      els.openAddModalBtn.classList.toggle('hidden', isHome);
+
+      if (isHome) {
+        renderMainNav();
+      } else if (isSubGrid) {
+        renderHero();
+        renderSubHeadersView();
+      } else {
+        renderSubDetailHeader();
+        renderFilters();
+        renderItems();
+      }
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function populateModalCategoryFields(catId, selectedStatuses = [], selectedGenres = [], selectedCollections = []) {
+      const cat = getCat(catId);
+      const statusArr = Array.isArray(selectedStatuses) ? selectedStatuses : (selectedStatuses ? [selectedStatuses] : []);
+      const genreArr = Array.isArray(selectedGenres) ? selectedGenres : (selectedGenres ? [selectedGenres] : []);
+
+      const modalStatuses = cat.statuses.filter((s) => s !== 'All');
+      const statusOptions = modalStatuses.length ? modalStatuses : ['All'];
+      els.modalStatusesList.innerHTML = statusOptions.map((s) => {
+        const checked = statusArr.includes(s);
+        return `
+          <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-500/20 has-[:checked]:text-white">
+            <input type="checkbox" name="modalStatus" value="${escapeHtml(s)}" ${checked ? 'checked' : ''} class="accent-indigo-500" />
+            <span>${escapeHtml(s)}</span>
+          </label>
+        `;
+      }).join('');
+
+      const genreOptions = cat.genres.filter((g) => g !== 'All');
+      els.modalGenresList.innerHTML = genreOptions.length ? genreOptions.map((g) => {
+        const checked = genreArr.includes(g);
+        return `
+          <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-500/20 has-[:checked]:text-white">
+            <input type="checkbox" name="modalGenre" value="${escapeHtml(g)}" ${checked ? 'checked' : ''} class="accent-indigo-500" />
+            <span>${escapeHtml(g)}</span>
+          </label>
+        `;
+      }).join('') : `<span class="text-xs text-slate-500">Bu kategoride henüz tür yok.</span>`;
+
+      const cols = getCategoryCollections(catId);
+      if (!cols.length) {
+        els.modalCollectionsList.innerHTML = `<span class="text-xs text-slate-500">Bu kategoride henüz koleksiyon yok.</span>`;
+        return;
+      }
+      els.modalCollectionsList.innerHTML = cols.map((col) => {
+        const checked = selectedCollections.includes(col.id);
+        return `
+          <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-500/15 has-[:checked]:text-white">
+            <input type="checkbox" name="modalCollection" value="${col.id}" ${checked ? 'checked' : ''} class="accent-indigo-500" />
+            <span class="h-2 w-2 rounded-full" style="background:${escapeHtml(col.color)}"></span>
+            <span>${escapeHtml(col.name)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function updatePosterPreview(src) {
+      ui.draftPoster = src || '';
+      if (ui.draftPoster) {
+        els.posterPreviewImg.src = ui.draftPoster;
+        els.posterPreviewImg.classList.remove('hidden');
+        els.posterPreviewPlaceholder.classList.add('hidden');
+        els.removePosterBtn.classList.remove('hidden');
+      } else {
+        els.posterPreviewImg.src = '';
+        els.posterPreviewImg.classList.add('hidden');
+        els.posterPreviewPlaceholder.classList.remove('hidden');
+        els.removePosterBtn.classList.add('hidden');
+      }
+    }
+
+    function resetDeleteConfirm() {
+      els.confirmDeleteItemBtn.classList.add('hidden');
+      els.cancelDeleteItemBtn.classList.add('hidden');
+      if (ui.editingItemId) {
+        els.deleteItemBtn.classList.remove('hidden');
+      } else {
+        els.deleteItemBtn.classList.add('hidden');
+      }
+    }
+
+    function openItemModal(itemId = null) {
+      ui.editingItemId = itemId;
+      els.itemCategorySelect.innerHTML = getCategoryOrder()
+        .map((cid) => `<option value="${cid}">${cid} (${getCat(cid).trLabel})</option>`)
+        .join('');
+
+      if (itemId) {
+        const item = data.items.find((i) => i.id === itemId);
+        if (!item) return;
+        els.itemModalTitle.textContent = 'İçeriği Düzenle';
+        els.itemIdInput.value = item.id;
+        els.itemTitleInput.value = item.title;
+        els.itemCategorySelect.value = item.category;
+        els.itemYearInput.value = item.year || '';
+        els.itemNotesInput.value = item.notes || '';
+        const genScore = getGeneralScore(item);
+        const myScore = getMyScore(item);
+        if (genScore !== null) {
+          els.itemGeneralScoreNumber.value = genScore;
+          els.itemGeneralScoreRange.value = genScore;
+        } else {
+          els.itemGeneralScoreNumber.value = '';
+          els.itemGeneralScoreRange.value = 80;
+        }
+        if (myScore !== null) {
+          els.itemMyScoreNumber.value = myScore;
+          els.itemMyScoreRange.value = myScore;
+        } else {
+          els.itemMyScoreNumber.value = '';
+          els.itemMyScoreRange.value = 80;
+        }
+        populateModalCategoryFields(item.category, getItemStatuses(item), getItemGenres(item), item.collections || []);
+        els.deleteItemBtn.classList.remove('hidden');
+      } else {
+        const catId = ui.activeCategory;
+        els.itemModalTitle.textContent = `${getCat(catId).label} — Yeni Ekle`;
+        els.itemIdInput.value = '';
+        els.itemTitleInput.value = '';
+        els.itemCategorySelect.value = catId;
+        els.itemYearInput.value = '';
+        els.itemNotesInput.value = '';
+        els.itemGeneralScoreNumber.value = 80;
+        els.itemGeneralScoreRange.value = 80;
+        els.itemMyScoreNumber.value = '';
+        els.itemMyScoreRange.value = 80;
+        const defaultStatuses = ui.activeStatus !== 'All' ? [ui.activeStatus] : (getCat(catId).statuses[1] ? [getCat(catId).statuses[1]] : []);
+        const defaultGenres = ui.activeGenre !== 'All' ? [ui.activeGenre] : [];
+        const defaultCols = ui.activeCollection ? [ui.activeCollection] : [];
+        populateModalCategoryFields(catId, defaultStatuses, defaultGenres, defaultCols);
+        els.deleteItemBtn.classList.add('hidden');
+      }
+
+      resetDeleteConfirm();
+      els.itemModal.classList.remove('hidden');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      setTimeout(() => els.itemTitleInput.focus(), 50);
+    }
+
+    function closeItemModal() {
+      els.itemModal.classList.add('hidden');
+      ui.editingItemId = null;
+    }
+
+    function renderColorPicker() {
+      els.collectionColorPicker.innerHTML = COLLECTION_COLORS.map((c) => {
+        const active = ui.draftCollectionColor === c.hex;
+        return `
+          <button
+            type="button"
+            data-col-color="${c.hex}"
+            class="h-7 w-7 rounded-full transition ${active ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0f1625] scale-110' : 'opacity-80 hover:opacity-100'}"
+            style="background:${c.hex}"
+            aria-label="${c.id}"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    function openCollectionModal(fromItemModal = false, editColId = null) {
+      ui.openCollectionFromItemModal = fromItemModal;
+      ui.editingCollectionId = editColId;
+      const targetCat = fromItemModal ? els.itemCategorySelect.value : ui.activeCategory;
+      const cat = getCat(targetCat);
+      if (editColId) {
+        const col = data.collections.find((c) => c.id === editColId);
+        if (!col) return;
+        els.collectionModalTitle.textContent = 'Koleksiyonu Düzenle';
+        els.collectionModalSubtitle.textContent = `${cat.label} içindeki "${col.name}" koleksiyonunu güncelle`;
+        els.collectionModalSubmitBtn.textContent = 'Kaydet';
+        els.collectionNameInput.value = col.name;
+        ui.draftCollectionColor = col.color || cat.accentHex;
+      } else {
+        els.collectionModalTitle.textContent = 'Yeni Koleksiyon';
+        els.collectionModalSubtitle.textContent = `${cat.label} içinde özel koleksiyon oluştur`;
+        els.collectionModalSubmitBtn.textContent = 'Oluştur';
+        els.collectionNameInput.value = '';
+        ui.draftCollectionColor = cat.accentHex;
+      }
+      renderColorPicker();
+      els.collectionModal.classList.remove('hidden');
+      setTimeout(() => els.collectionNameInput.focus(), 50);
+    }
+
+    function closeCollectionModal() {
+      els.collectionModal.classList.add('hidden');
+      ui.openCollectionFromItemModal = false;
+      ui.editingCollectionId = null;
+    }
+
+    function renderCatIconPicker() {
+      els.catIconPicker.innerHTML = CATEGORY_ICON_CHOICES.map((iconName) => {
+        const active = ui.draftCatIcon === iconName;
+        return `
+          <button
+            type="button"
+            data-cat-icon="${iconName}"
+            class="flex h-10 items-center justify-center rounded-xl border transition ${
+              active
+                ? 'border-indigo-400 bg-indigo-500/20 text-white'
+                : 'border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-600 hover:text-slate-100'
+            }"
+            aria-label="${iconName}"
+          >
+            <i data-lucide="${iconName}" class="h-4 w-4"></i>
+          </button>
+        `;
+      }).join('');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function syncCatColorInputs(hex) {
+      const safeHex = normalizeHexColor(hex, '#6366f1');
+      ui.draftCatAccent = safeHex;
+      if (els.catCustomColorInput) els.catCustomColorInput.value = safeHex;
+      if (els.catColorHexInput) els.catColorHexInput.value = safeHex.toUpperCase();
+      if (els.catColorPreviewBadge) {
+        els.catColorPreviewBadge.style.background = hexToRgba(safeHex, 0.22);
+        els.catColorPreviewBadge.style.borderColor = hexToRgba(safeHex, 0.55);
+        els.catColorPreviewBadge.style.color = safeHex;
+      }
+    }
+
+    function renderCatColorPicker() {
+      const currentHex = resolveAccentHex(ui.draftCatAccent);
+      els.catColorPicker.innerHTML = CATEGORY_COLOR_PALETTE.map((c) => {
+        const active = currentHex === c.hex.toLowerCase();
+        return `
+          <button
+            type="button"
+            data-cat-accent="${c.hex}"
+            title="${c.name}"
+            class="h-7 w-7 rounded-full transition ${active ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0f1625] scale-110' : 'opacity-80 hover:opacity-100'}"
+            style="background:${c.hex}"
+            aria-label="${c.name}"
+          ></button>
+        `;
+      }).join('');
+      syncCatColorInputs(currentHex);
+    }
+
+    function updateCatCoverPreview(src) {
+      ui.draftCatCover = src || '';
+      if (ui.draftCatCover) {
+        els.catCoverPreviewImg.src = ui.draftCatCover;
+        els.catCoverPreviewImg.classList.remove('hidden');
+        els.catCoverPlaceholder.classList.add('hidden');
+        els.removeCatCoverBtn.classList.remove('hidden');
+      } else {
+        els.catCoverPreviewImg.src = '';
+        els.catCoverPreviewImg.classList.add('hidden');
+        els.catCoverPlaceholder.classList.remove('hidden');
+        els.removeCatCoverBtn.classList.add('hidden');
+      }
+    }
+
+    function updateSubCoverPreview(src) {
+      ui.draftSubCover = src || '';
+      if (ui.draftSubCover) {
+        els.subCoverPreviewImg.src = ui.draftSubCover;
+        els.subCoverPreviewImg.classList.remove('hidden');
+        els.subCoverPlaceholder.classList.add('hidden');
+        els.removeSubCoverBtn.classList.remove('hidden');
+      } else {
+        els.subCoverPreviewImg.src = '';
+        els.subCoverPreviewImg.classList.add('hidden');
+        els.subCoverPlaceholder.classList.remove('hidden');
+        els.removeSubCoverBtn.classList.add('hidden');
+      }
+    }
+
+    function openCategoryModal(editCatId = null) {
+      ui.editingCategoryId = editCatId;
+      els.catCoverFileInput.value = '';
+      if (editCatId) {
+        const cat = getCat(editCatId);
+        els.catModalTitle.textContent = 'Kategoriyi Düzenle';
+        els.catModalSubtitle.textContent = `"${cat.label}" adını, görselini veya rengini güncelle.`;
+        els.catModalSubmitBtn.textContent = 'Değişiklikleri Kaydet';
+        els.catNameInput.value = cat.label || '';
+        els.catSubtitleInput.value = cat.trLabel || '';
+        els.catStatusesInput.value = (cat.statuses || []).filter((s) => s !== 'All').join(', ');
+        els.catGenresInput.value = (cat.genres || []).filter((g) => g !== 'All').join(', ');
+        ui.draftCatIcon = cat.icon || 'book';
+        ui.draftCatAccent = resolveAccentHex(cat.accent || 'indigo');
+        if (els.catApplyColorToSubs) els.catApplyColorToSubs.checked = true;
+        const existingCover = cat.coverImage || '';
+        els.catCoverUrlInput.value = existingCover && !existingCover.startsWith('data:') ? existingCover : '';
+        updateCatCoverPreview(existingCover);
+      } else {
+        els.catModalTitle.textContent = 'Yeni Kategori';
+        els.catModalSubtitle.textContent = 'Kendi medya kategorini oluştur (ör. MANGA, COMICS).';
+        els.catModalSubmitBtn.textContent = 'Oluştur';
+        els.catNameInput.value = '';
+        els.catSubtitleInput.value = '';
+        els.catStatusesInput.value = 'Active, Completed, Planned, On Hold';
+        els.catGenresInput.value = 'Action, Drama, Sci-Fi, Fantasy, Other';
+        ui.draftCatIcon = 'book';
+        ui.draftCatAccent = '#8b5cf6';
+        if (els.catApplyColorToSubs) els.catApplyColorToSubs.checked = true;
+        els.catCoverUrlInput.value = '';
+        updateCatCoverPreview('');
+      }
+      renderCatIconPicker();
+      renderCatColorPicker();
+      els.categoryModal.classList.remove('hidden');
+      setTimeout(() => els.catNameInput.focus(), 50);
+    }
+
+    function closeCategoryModal() {
+      els.categoryModal.classList.add('hidden');
+      ui.editingCategoryId = null;
+    }
+
+    function deleteCategoryById(cid) {
+      if (CATEGORIES[cid]) {
+        if (!Array.isArray(data.deletedDefaultCategories)) data.deletedDefaultCategories = [];
+        if (!data.deletedDefaultCategories.includes(cid)) data.deletedDefaultCategories.push(cid);
+      } else {
+        data.customCategories = (data.customCategories || []).filter((c) => c.id !== cid);
+      }
+      data.collections = data.collections.filter((c) => c.category !== cid);
+      data.items = data.items.filter((i) => i.category !== cid);
+      if (data.statusOverrides) delete data.statusOverrides[cid];
+      if (data.genreOverrides) delete data.genreOverrides[cid];
+      if (data.categoryOverrides) delete data.categoryOverrides[cid];
+      if (data.subHeaderImages) delete data.subHeaderImages[cid];
+      if (data.subHeaderMeta) delete data.subHeaderMeta[cid];
+      ui.pendingDeleteCatId = null;
+      const remaining = getCategoryOrder();
+      if (ui.activeCategory === cid) {
+        ui.activeCategory = remaining[0] || 'MOVIES';
+        ui.activeStatus = 'All';
+        ui.activeGenre = 'All';
+        ui.activeCollection = null;
+        ui.currentView = 'home';
+      }
+      saveData();
+      renderAll();
+      showToast('Kategori silindi');
+    }
+
+    function openGenreModal(oldName = null) {
+      ui.editingGenreOldName = oldName;
+      const cat = getCat(ui.activeCategory);
+      if (oldName) {
+        els.genreModalTitle.textContent = 'Türü Düzenle';
+        els.genreModalSubtitle.textContent = `${cat.label} içindeki "${oldName}" adını değiştir.`;
+        els.genreNameInput.value = oldName;
+      } else {
+        els.genreModalTitle.textContent = 'Yeni Tür Ekle';
+        els.genreModalSubtitle.textContent = `${cat.label} içine yeni bir tür ekle.`;
+        els.genreNameInput.value = '';
+      }
+      els.genreModal.classList.remove('hidden');
+      setTimeout(() => els.genreNameInput.focus(), 50);
+    }
+
+    function closeGenreModal() {
+      els.genreModal.classList.add('hidden');
+      ui.editingGenreOldName = null;
+    }
+
+    function renderSubIconPicker() {
+      els.subIconPicker.innerHTML = CATEGORY_ICON_CHOICES.map((iconName) => {
+        const active = ui.draftSubIcon === iconName;
+        return `
+          <button
+            type="button"
+            data-sub-icon="${iconName}"
+            class="flex h-10 items-center justify-center rounded-xl border transition ${
+              active
+                ? 'border-indigo-400 bg-indigo-500/20 text-white'
+                : 'border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-600 hover:text-slate-100'
+            }"
+            aria-label="${iconName}"
+          >
+            <i data-lucide="${iconName}" class="h-4 w-4"></i>
+          </button>
+        `;
+      }).join('');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function syncSubColorInputs() {
+      const cat = getCat(ui.activeCategory);
+      const isInherit = !ui.draftSubAccent || ui.draftSubAccent === 'inherit';
+      const displayHex = isInherit ? (cat.accentHex || resolveAccentHex(cat.accent)) : resolveAccentHex(ui.draftSubAccent);
+      if (els.subCustomColorInput) els.subCustomColorInput.value = displayHex;
+      if (els.subColorHexInput) els.subColorHexInput.value = displayHex.toUpperCase();
+      if (els.subColorModeLabel) {
+        els.subColorModeLabel.textContent = isInherit ? 'Kategori rengi' : 'Özel renk';
+        els.subColorModeLabel.style.color = displayHex;
+      }
+    }
+
+    function renderSubColorPicker() {
+      const isInherit = !ui.draftSubAccent || ui.draftSubAccent === 'inherit';
+      const currentHex = isInherit ? '' : resolveAccentHex(ui.draftSubAccent);
+      const inheritBtn = `
+        <button
+          type="button"
+          data-sub-accent="inherit"
+          class="inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold transition ${
+            isInherit ? 'border-white bg-white/15 text-white ring-2 ring-white/40' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+          }"
+        >Kategori</button>
+      `;
+      els.subColorPicker.innerHTML = inheritBtn + CATEGORY_COLOR_PALETTE.map((c) => {
+        const active = !isInherit && currentHex === c.hex.toLowerCase();
+        return `
+          <button
+            type="button"
+            data-sub-accent="${c.hex}"
+            title="${c.name}"
+            class="h-7 w-7 rounded-full transition ${active ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0f1625] scale-110' : 'opacity-80 hover:opacity-100'}"
+            style="background:${c.hex}"
+            aria-label="${c.name}"
+          ></button>
+        `;
+      }).join('');
+      syncSubColorInputs();
+    }
+
+    function openSubHeaderModal(oldName = null) {
+      ui.editingSubOldName = oldName;
+      els.subCoverFileInput.value = '';
+      const cat = getCat(ui.activeCategory);
+      if (oldName) {
+        const meta = getSubMeta(ui.activeCategory, oldName);
+        els.subHeaderModalTitle.textContent = 'Listeyi Düzenle';
+        els.subHeaderModalSubtitle.textContent = `${cat.label} • "${oldName}"`;
+        els.subHeaderNameInput.value = oldName;
+        els.subHeaderNameInput.disabled = oldName === 'All';
+        ui.draftSubIcon = meta.icon;
+        ui.draftSubAccent = meta.isInherited ? 'inherit' : meta.accentHex;
+        const existingImg = (data.subHeaderImages && data.subHeaderImages[ui.activeCategory] && data.subHeaderImages[ui.activeCategory][oldName]) || '';
+        els.subCoverUrlInput.value = existingImg && !existingImg.startsWith('data:') ? existingImg : '';
+        updateSubCoverPreview(existingImg);
+      } else {
+        els.subHeaderModalTitle.textContent = 'Yeni Liste';
+        els.subHeaderModalSubtitle.textContent = `${cat.label}`;
+        els.subHeaderNameInput.value = '';
+        els.subHeaderNameInput.disabled = false;
+        ui.draftSubIcon = 'folder';
+        ui.draftSubAccent = 'inherit';
+        els.subCoverUrlInput.value = '';
+        updateSubCoverPreview('');
+      }
+      renderSubIconPicker();
+      renderSubColorPicker();
+      els.subHeaderModal.classList.remove('hidden');
+      setTimeout(() => { if (!els.subHeaderNameInput.disabled) els.subHeaderNameInput.focus(); }, 50);
+    }
+
+    function closeSubHeaderModal() {
+      els.subHeaderModal.classList.add('hidden');
+      ui.editingSubOldName = null;
+    }
+
+    function openSubHeaderView(statusName) {
+      ui.currentView = 'items';
+      ui.activeStatus = statusName;
+      ui.activeGenre = 'All';
+      ui.activeCollection = null;
+      ui.search = '';
+      els.searchInput.value = '';
+      els.clearSearchBtn.classList.add('hidden');
+      ui.pendingDeleteColId = null;
+      ui.pendingDeleteSubName = null;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToSubHeaders() {
+      ui.currentView = 'category';
+      ui.pendingDeleteSubName = null;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderThemePickers() {
+      const current = data.theme || { surface: 'obsidian', accent: '#6366f1' };
+      els.surfaceThemeGrid.innerHTML = SURFACE_THEMES.map((s) => {
+        const active = current.surface === s.id;
+        return `
+          <button type="button" data-surface-theme="${s.id}" class="flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition ${
+            active
+              ? 'border-indigo-400 ring-2 ring-indigo-500/25'
+              : 'border-slate-700/80 hover:border-slate-500'
+          }" style="background:${s.surface};color:${s.text}">
+            <span class="h-5 w-5 shrink-0 rounded-full border border-white/20" style="background:${s.bg}"></span>
+            <span class="text-xs font-semibold">${s.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      els.accentThemeGrid.innerHTML = ACCENT_PRESETS.map((a) => {
+        const active = (current.accent || '').toLowerCase() === a.hex.toLowerCase();
+        return `
+          <button type="button" data-accent-theme="${a.hex}" class="h-8 w-8 rounded-full transition ${
+            active ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-900 scale-110' : 'opacity-85 hover:opacity-100'
+          }" style="background:${a.hex}" title="${a.name}" aria-label="${a.name}"></button>
+        `;
+      }).join('');
+
+      els.customAccentInput.value = current.accent || '#6366f1';
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function updateBackupStats() {
+      const jsonStr = JSON.stringify(data);
+      const bytes = new Blob([jsonStr]).size;
+      els.backupItemCount.textContent = data.items.length;
+      els.backupCatCount.textContent = getCategoryOrder().length;
+      els.backupSizeLabel.textContent = formatBytes(bytes);
+    }
+
+    function hideBackupError() {
+      els.backupStatusMsg.textContent = '';
+      els.backupStatusMsg.classList.add('hidden');
+    }
+
+    function showBackupError(msg) {
+      els.backupStatusMsg.textContent = msg;
+      els.backupStatusMsg.classList.remove('hidden');
+    }
+
+    function resetAllConfirmUI() {
+      els.resetAllDataBtn.classList.remove('hidden');
+      els.confirmResetAllBtn.classList.add('hidden');
+      els.cancelResetAllBtn.classList.add('hidden');
+    }
+
+    function openBackupModal() {
+      hideBackupError();
+      resetAllConfirmUI();
+      updateBackupStats();
+      els.backupModal.classList.remove('hidden');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    function closeBackupModal() {
+      els.backupModal.classList.add('hidden');
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function csvEscape(val) {
+      const s = String(val ?? '');
+      if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+      return s;
+    }
+
+    function exportBackupJson() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      const payload = {
+        app: 'Listra',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      triggerDownload(blob, `listra-yedek-${stamp}.json`);
+      showToast('JSON yedeği indirildi');
+    }
+
+    function exportBackupCsv() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      const headers = ['Kategori', 'Liste', 'İsim', 'Tür', 'Yıl', 'Genel Puan', 'Kendi Puanım', 'Koleksiyonlar', 'Notlar'];
+      const rows = data.items.map((item) => {
+        const cat = getCat(item.category);
+        const colNames = (item.collections || [])
+          .map((cid) => data.collections.find((c) => c.id === cid)?.name)
+          .filter(Boolean)
+          .join(' | ');
+        return [
+          cat.label,
+          getItemStatuses(item).join(' | '),
+          item.title || '',
+          getItemGenres(item).join(' | '),
+          item.year ?? '',
+          getGeneralScore(item) ?? '',
+          getMyScore(item) ?? '',
+          colNames,
+          item.notes || '',
+        ].map(csvEscape).join(',');
+      });
+      const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+      triggerDownload(blob, `listra-liste-${stamp}.csv`);
+      showToast('CSV dosyası indirildi');
+    }
+
+    function openThemeModal() {
+      renderThemePickers();
+      els.themeModal.classList.remove('hidden');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    function closeThemeModal() {
+      els.themeModal.classList.add('hidden');
+    }
+
+    function goHome() {
+      ui.currentView = 'home';
+      ui.pendingDeleteColId = null;
+      ui.pendingDeleteCatId = null;
+      ui.pendingDeleteSubName = null;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchCategory(catId) {
+      if (!getAllCategories()[catId]) return;
+      ui.currentView = 'category';
+      ui.activeCategory = catId;
+      ui.activeStatus = 'All';
+      ui.activeGenre = 'All';
+      ui.activeCollection = null;
+      ui.search = '';
+      els.searchInput.value = '';
+      els.clearSearchBtn.classList.add('hidden');
+      ui.pendingDeleteColId = null;
+      ui.pendingDeleteCatId = null;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function bindEvents() {
+      els.openBackupModalBtn.addEventListener('click', openBackupModal);
+      els.closeBackupModalBtn.addEventListener('click', closeBackupModal);
+      els.doneBackupBtn.addEventListener('click', closeBackupModal);
+      els.backupModal.addEventListener('click', (e) => {
+        if (e.target === els.backupModal) closeBackupModal();
+      });
+      els.exportJsonBtn.addEventListener('click', exportBackupJson);
+      els.exportCsvBtn.addEventListener('click', exportBackupCsv);
+
+      els.importJsonInput.addEventListener('change', () => {
+        const file = els.importJsonInput.files && els.importJsonInput.files[0];
+        if (!file) return;
+        hideBackupError();
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            const candidate = parsed && parsed.data && Array.isArray(parsed.data.items) ? parsed.data : parsed;
+            if (!candidate || !Array.isArray(candidate.items) || !Array.isArray(candidate.collections)) {
+              showBackupError('Geçersiz yedek dosyası. Lütfen Listra tarafından oluşturulan bir .json dosyası seç.');
+              return;
+            }
+            data = {
+              ...candidate,
+              appTitle: (typeof candidate.appTitle === 'string' && candidate.appTitle.trim()) ? candidate.appTitle : 'Kütüphanen',
+              brandLogo: typeof candidate.brandLogo === 'string' ? candidate.brandLogo : '',
+              theme: (candidate.theme && typeof candidate.theme === 'object') ? candidate.theme : { surface: 'obsidian', accent: '#6366f1' },
+              customCategories: Array.isArray(candidate.customCategories) ? candidate.customCategories : [],
+              categoryOverrides: (candidate.categoryOverrides && typeof candidate.categoryOverrides === 'object') ? candidate.categoryOverrides : {},
+              deletedDefaultCategories: Array.isArray(candidate.deletedDefaultCategories) ? candidate.deletedDefaultCategories : [],
+              statusOverrides: (candidate.statusOverrides && typeof candidate.statusOverrides === 'object') ? candidate.statusOverrides : {},
+              genreOverrides: (candidate.genreOverrides && typeof candidate.genreOverrides === 'object') ? candidate.genreOverrides : {},
+              subHeaderImages: (candidate.subHeaderImages && typeof candidate.subHeaderImages === 'object') ? candidate.subHeaderImages : {},
+              subHeaderMeta: (candidate.subHeaderMeta && typeof candidate.subHeaderMeta === 'object') ? candidate.subHeaderMeta : {},
+            };
+            saveData();
+            applyTheme();
+            const order = getCategoryOrder();
+            if (!order.includes(ui.activeCategory)) {
+              ui.activeCategory = order[0] || 'MOVIES';
+            }
+            ui.currentView = 'home';
+            ui.activeStatus = 'All';
+            ui.activeGenre = 'All';
+            ui.activeCollection = null;
+            updateBackupStats();
+            renderAll();
+            closeBackupModal();
+            showToast(`${data.items.length} içerik yedekten geri yüklendi`);
+          } catch (err) {
+            showBackupError('JSON dosyası okunamadı. Dosya bozuk olabilir.');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+        els.importJsonInput.value = '';
+      });
+
+      els.resetAllDataBtn.addEventListener('click', () => {
+        els.resetAllDataBtn.classList.add('hidden');
+        els.confirmResetAllBtn.classList.remove('hidden');
+        els.cancelResetAllBtn.classList.remove('hidden');
+      });
+      els.cancelResetAllBtn.addEventListener('click', resetAllConfirmUI);
+      els.confirmResetAllBtn.addEventListener('click', () => {
+        data = {
+          ...structuredClone(DEFAULT_STATE),
+          appTitle: 'Kütüphanen',
+          brandLogo: '',
+          theme: { surface: 'obsidian', accent: '#6366f1' },
+          customCategories: [],
+          categoryOverrides: {},
+          deletedDefaultCategories: [],
+          statusOverrides: {},
+          genreOverrides: {},
+          subHeaderImages: {},
+          subHeaderMeta: {},
+        };
+        saveData();
+        applyTheme();
+        ui.currentView = 'home';
+        ui.activeCategory = 'MOVIES';
+        ui.activeStatus = 'All';
+        ui.activeGenre = 'All';
+        ui.activeCollection = null;
+        resetAllConfirmUI();
+        closeBackupModal();
+        renderAll();
+        showToast('Tüm veriler varsayılana sıfırlandı');
+      });
+
+      els.openThemeModalBtn.addEventListener('click', openThemeModal);
+      els.closeThemeModalBtn.addEventListener('click', closeThemeModal);
+      els.doneThemeBtn.addEventListener('click', closeThemeModal);
+      els.themeModal.addEventListener('click', (e) => {
+        if (e.target === els.themeModal) closeThemeModal();
+      });
+      els.surfaceThemeGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-surface-theme]');
+        if (!btn) return;
+        if (!data.theme) data.theme = { surface: 'obsidian', accent: '#6366f1' };
+        data.theme.surface = btn.dataset.surfaceTheme;
+        applyTheme();
+        saveData();
+        renderThemePickers();
+      });
+      els.accentThemeGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-accent-theme]');
+        if (!btn) return;
+        if (!data.theme) data.theme = { surface: 'obsidian', accent: '#6366f1' };
+        data.theme.accent = btn.dataset.accentTheme;
+        applyTheme();
+        saveData();
+        renderThemePickers();
+      });
+      els.customAccentInput.addEventListener('input', () => {
+        if (!data.theme) data.theme = { surface: 'obsidian', accent: '#6366f1' };
+        data.theme.accent = els.customAccentInput.value;
+        applyTheme();
+        saveData();
+        renderThemePickers();
+      });
+      els.resetThemeBtn.addEventListener('click', () => {
+        data.theme = { surface: 'obsidian', accent: '#6366f1' };
+        applyTheme();
+        saveData();
+        renderThemePickers();
+        showToast('Varsayılan tema yüklendi');
+      });
+
+      els.brandBtn.addEventListener('click', goHome);
+      els.brandLogoBtn.addEventListener('click', () => {
+        els.brandLogoFileInput.click();
+      });
+      els.brandLogoFileInput.addEventListener('change', () => {
+        const file = els.brandLogoFileInput.files && els.brandLogoFileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = String(ev.target.result || '');
+          if (!dataUrl) return;
+          data.brandLogo = dataUrl;
+          saveData();
+          syncBrandLogo();
+          showToast('Logo görseli güncellendi');
+        };
+        reader.readAsDataURL(file);
+        els.brandLogoFileInput.value = '';
+      });
+
+      els.editHomeTitleBtn.addEventListener('click', () => {
+        els.homeTitleInput.value = getAppTitle();
+        els.homeTitleText.classList.add('hidden');
+        els.editHomeTitleBtn.classList.add('hidden');
+        els.homeTitleForm.classList.remove('hidden');
+        els.homeTitleForm.classList.add('flex');
+        els.homeTitleInput.focus();
+        els.homeTitleInput.select();
+      });
+
+      const closeHomeTitleEdit = () => {
+        els.homeTitleForm.classList.add('hidden');
+        els.homeTitleForm.classList.remove('flex');
+        els.homeTitleText.classList.remove('hidden');
+        els.editHomeTitleBtn.classList.remove('hidden');
+      };
+
+      els.cancelHomeTitleBtn.addEventListener('click', closeHomeTitleEdit);
+
+      els.homeTitleForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nextTitle = els.homeTitleInput.value.trim();
+        if (!nextTitle) return;
+        data.appTitle = nextTitle;
+        saveData();
+        syncAppTitle();
+        closeHomeTitleEdit();
+        showToast(`"${nextTitle}" olarak güncellendi`);
+      });
+
+      els.quickSubIconFileInput.addEventListener('change', () => {
+        const file = els.quickSubIconFileInput.files && els.quickSubIconFileInput.files[0];
+        const targetSub = ui.quickIconTargetSub;
+        if (!file || !targetSub) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = String(ev.target.result || '');
+          if (!dataUrl) return;
+          if (!data.subHeaderImages) data.subHeaderImages = {};
+          if (!data.subHeaderImages[ui.activeCategory]) data.subHeaderImages[ui.activeCategory] = {};
+          data.subHeaderImages[ui.activeCategory][targetSub] = dataUrl;
+          saveData();
+          renderSubHeadersView();
+          if (window.lucide) window.lucide.createIcons();
+          showToast(`"${targetSub}" görseli güncellendi`);
+        };
+        reader.readAsDataURL(file);
+        els.quickSubIconFileInput.value = '';
+      });
+      els.backToHomeBtn.addEventListener('click', goHome);
+      els.backToSubBtn.addEventListener('click', backToSubHeaders);
+      els.crumbHomeBtn.addEventListener('click', goHome);
+      els.crumbCatBtn.addEventListener('click', backToSubHeaders);
+
+      els.openAddSubBtn.addEventListener('click', () => openSubHeaderModal(null));
+      els.subIconPicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sub-icon]');
+        if (!btn) return;
+        ui.draftSubIcon = btn.dataset.subIcon;
+        renderSubIconPicker();
+      });
+      els.subColorPicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sub-accent]');
+        if (!btn) return;
+        const val = btn.dataset.subAccent;
+        ui.draftSubAccent = val === 'inherit' ? 'inherit' : resolveAccentHex(val);
+        renderSubColorPicker();
+      });
+
+      els.subCustomColorInput.addEventListener('input', () => {
+        ui.draftSubAccent = normalizeHexColor(els.subCustomColorInput.value);
+        renderSubColorPicker();
+      });
+
+      els.subColorHexInput.addEventListener('input', () => {
+        const v = els.subColorHexInput.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          ui.draftSubAccent = v.toLowerCase();
+          renderSubColorPicker();
+        }
+      });
+      els.closeSubHeaderModalBtn.addEventListener('click', closeSubHeaderModal);
+      els.cancelSubHeaderModalBtn.addEventListener('click', closeSubHeaderModal);
+      els.subHeaderModal.addEventListener('click', (e) => {
+        if (e.target === els.subHeaderModal) closeSubHeaderModal();
+      });
+
+      els.subHeaderGrid.addEventListener('click', (e) => {
+        if (e.target.closest('#addSubHeaderCardBtn')) {
+          openSubHeaderModal(null);
+          return;
+        }
+        const uploadIconBtn = e.target.closest('[data-upload-sub-icon]');
+        if (uploadIconBtn) {
+          ui.quickIconTargetSub = uploadIconBtn.dataset.uploadSubIcon;
+          els.quickSubIconFileInput.click();
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-sub]');
+        if (editBtn) {
+          openSubHeaderModal(editBtn.dataset.editSub);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-sub]');
+        if (delBtn) {
+          ui.pendingDeleteSubName = delBtn.dataset.delSub;
+          renderSubHeadersView();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        if (e.target.closest('[data-del-sub-cancel]')) {
+          ui.pendingDeleteSubName = null;
+          renderSubHeadersView();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        const confirmBtn = e.target.closest('[data-del-sub-confirm]');
+        if (confirmBtn) {
+          const target = confirmBtn.dataset.delSubConfirm;
+          const catId = ui.activeCategory;
+          const cat = getCat(catId);
+          const nextStatuses = cat.statuses.filter((s) => s !== target);
+          if (!data.statusOverrides) data.statusOverrides = {};
+          data.statusOverrides[catId] = nextStatuses.length ? nextStatuses : ['All'];
+          data.items.forEach((item) => {
+            if (item.category === catId) {
+              const cur = getItemStatuses(item).filter((s) => s !== target);
+              item.statuses = cur;
+              item.status = cur[0] || '';
+            }
+          });
+          if (data.subHeaderImages && data.subHeaderImages[catId]) {
+            delete data.subHeaderImages[catId][target];
+          }
+          if (data.subHeaderMeta && data.subHeaderMeta[catId]) {
+            delete data.subHeaderMeta[catId][target];
+          }
+          if (ui.activeStatus === target) ui.activeStatus = 'All';
+          ui.pendingDeleteSubName = null;
+          saveData();
+          renderAll();
+          showToast(`"${target}" listesi silindi`);
+          return;
+        }
+        const openBtn = e.target.closest('[data-open-sub]');
+        if (openBtn) {
+          openSubHeaderView(openBtn.dataset.openSub);
+        }
+      });
+
+      els.subHeaderForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newName = els.subHeaderNameInput.value.trim();
+        if (!newName) return;
+        const catId = ui.activeCategory;
+        const cat = getCat(catId);
+        if (!data.statusOverrides) data.statusOverrides = {};
+        const current = [...cat.statuses];
+
+        if (!data.subHeaderMeta) data.subHeaderMeta = {};
+        if (!data.subHeaderMeta[catId]) data.subHeaderMeta[catId] = {};
+
+        if (ui.editingSubOldName) {
+          const oldName = ui.editingSubOldName;
+          const finalName = oldName === 'All' ? 'All' : newName;
+          if (oldName !== 'All') {
+            const existsOther = current.some((s) => s !== oldName && s.toLowerCase() === finalName.toLowerCase());
+            if (existsOther) {
+              showToast('Bu isimde bir liste zaten var');
+              return;
+            }
+            const idx = current.indexOf(oldName);
+            if (idx !== -1) current[idx] = finalName;
+            data.statusOverrides[catId] = current;
+            data.items.forEach((item) => {
+              if (item.category === catId) {
+                const updated = getItemStatuses(item).map((s) => (s === oldName ? finalName : s));
+                item.statuses = updated;
+                item.status = updated[0] || '';
+              }
+            });
+          }
+          if (!data.subHeaderImages) data.subHeaderImages = {};
+          if (!data.subHeaderImages[catId]) data.subHeaderImages[catId] = {};
+          if (oldName !== finalName) {
+            delete data.subHeaderImages[catId][oldName];
+            delete data.subHeaderMeta[catId][oldName];
+          }
+          if (ui.draftSubCover) {
+            data.subHeaderImages[catId][finalName] = ui.draftSubCover;
+          } else {
+            delete data.subHeaderImages[catId][finalName];
+          }
+          data.subHeaderMeta[catId][finalName] = { icon: ui.draftSubIcon, accent: ui.draftSubAccent };
+          if (ui.activeStatus === oldName) ui.activeStatus = finalName;
+          showToast(`"${finalName}" güncellendi`);
+        } else {
+          if (current.some((s) => s.toLowerCase() === newName.toLowerCase())) {
+            showToast('Bu liste zaten mevcut');
+            return;
+          }
+          current.push(newName);
+          data.statusOverrides[catId] = current;
+          if (ui.draftSubCover) {
+            if (!data.subHeaderImages) data.subHeaderImages = {};
+            if (!data.subHeaderImages[catId]) data.subHeaderImages[catId] = {};
+            data.subHeaderImages[catId][newName] = ui.draftSubCover;
+          }
+          data.subHeaderMeta[catId][newName] = { icon: ui.draftSubIcon, accent: ui.draftSubAccent };
+          showToast(`"${newName}" listesi eklendi`);
+        }
+
+        saveData();
+        closeSubHeaderModal();
+        renderAll();
+      });
+
+      els.mainNav.addEventListener('click', (e) => {
+        if (e.target.closest('#addNewCategoryCardBtn')) {
+          openCategoryModal(null);
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-home-cat]');
+        if (editBtn) {
+          openCategoryModal(editBtn.dataset.editHomeCat);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-home-cat]');
+        if (delBtn) {
+          ui.pendingDeleteCatId = delBtn.dataset.delHomeCat;
+          renderMainNav();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        if (e.target.closest('[data-del-home-cat-cancel]')) {
+          ui.pendingDeleteCatId = null;
+          renderMainNav();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        const confirmDel = e.target.closest('[data-del-home-cat-confirm]');
+        if (confirmDel) {
+          deleteCategoryById(confirmDel.dataset.delHomeCatConfirm);
+          return;
+        }
+        const btn = e.target.closest('[data-cat]');
+        if (btn) switchCategory(btn.dataset.cat);
+      });
+
+      els.categoryHero.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-cat]');
+        if (editBtn) {
+          openCategoryModal(editBtn.dataset.editCat);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-cat]');
+        if (delBtn) {
+          ui.pendingDeleteCatId = delBtn.dataset.delCat;
+          renderHero();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        if (e.target.closest('[data-del-cat-cancel]')) {
+          ui.pendingDeleteCatId = null;
+          renderHero();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        const confirmBtn = e.target.closest('[data-del-cat-confirm]');
+        if (confirmBtn) {
+          deleteCategoryById(confirmBtn.dataset.delCatConfirm);
+        }
+      });
+
+      els.openCategoryModalTopBtn.addEventListener('click', () => openCategoryModal(null));
+
+      els.catCoverFileInput.addEventListener('change', () => {
+        const file = els.catCoverFileInput.files && els.catCoverFileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          updateCatCoverPreview(String(ev.target.result || ''));
+          els.catCoverUrlInput.value = '';
+        };
+        reader.readAsDataURL(file);
+      });
+      els.catCoverUrlInput.addEventListener('input', () => {
+        const url = els.catCoverUrlInput.value.trim();
+        if (url && /^https?:\/\//i.test(url)) updateCatCoverPreview(url);
+        else if (!url) updateCatCoverPreview('');
+      });
+      els.removeCatCoverBtn.addEventListener('click', () => {
+        updateCatCoverPreview('');
+        els.catCoverFileInput.value = '';
+        els.catCoverUrlInput.value = '';
+      });
+
+      els.subCoverFileInput.addEventListener('change', () => {
+        const file = els.subCoverFileInput.files && els.subCoverFileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          updateSubCoverPreview(String(ev.target.result || ''));
+          els.subCoverUrlInput.value = '';
+        };
+        reader.readAsDataURL(file);
+      });
+      els.subCoverUrlInput.addEventListener('input', () => {
+        const url = els.subCoverUrlInput.value.trim();
+        if (url && /^https?:\/\//i.test(url)) updateSubCoverPreview(url);
+        else if (!url) updateSubCoverPreview('');
+      });
+      els.removeSubCoverBtn.addEventListener('click', () => {
+        updateSubCoverPreview('');
+        els.subCoverFileInput.value = '';
+        els.subCoverUrlInput.value = '';
+      });
+      els.closeCategoryModalBtn.addEventListener('click', closeCategoryModal);
+      els.cancelCategoryModalBtn.addEventListener('click', closeCategoryModal);
+      els.categoryModal.addEventListener('click', (e) => {
+        if (e.target === els.categoryModal) closeCategoryModal();
+      });
+
+      els.catIconPicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat-icon]');
+        if (!btn) return;
+        ui.draftCatIcon = btn.dataset.catIcon;
+        renderCatIconPicker();
+      });
+
+      els.catColorPicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat-accent]');
+        if (!btn) return;
+        ui.draftCatAccent = resolveAccentHex(btn.dataset.catAccent);
+        renderCatColorPicker();
+      });
+
+      els.catCustomColorInput.addEventListener('input', () => {
+        syncCatColorInputs(els.catCustomColorInput.value);
+        renderCatColorPicker();
+      });
+
+      els.catColorHexInput.addEventListener('input', () => {
+        const v = els.catColorHexInput.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          ui.draftCatAccent = v.toLowerCase();
+          renderCatColorPicker();
+        }
+      });
+
+      els.categoryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawName = els.catNameInput.value.trim();
+        if (!rawName) return;
+        const label = rawName.toUpperCase();
+        const trLabel = els.catSubtitleInput.value.trim() || rawName;
+        const parseList = (val, fallback) => {
+          const arr = val.split(',').map((s) => s.trim()).filter(Boolean);
+          const unique = [];
+          const seen = new Set(['all']);
+          (arr.length ? arr : fallback).forEach((s) => {
+            const k = s.toLowerCase();
+            if (!seen.has(k)) {
+              seen.add(k);
+              unique.push(s);
+            }
+          });
+          return ['All', ...unique];
+        };
+
+        const statuses = parseList(els.catStatusesInput.value, ['Active', 'Completed', 'Planned']);
+        const genres = parseList(els.catGenresInput.value, ['Action', 'Drama', 'Sci-Fi', 'Fantasy', 'Other']);
+
+        if (ui.editingCategoryId) {
+          const cid = ui.editingCategoryId;
+          if (!data.statusOverrides) data.statusOverrides = {};
+          if (!data.genreOverrides) data.genreOverrides = {};
+          if (CATEGORIES[cid]) {
+            if (!data.categoryOverrides) data.categoryOverrides = {};
+            data.categoryOverrides[cid] = {
+              label,
+              trLabel,
+              icon: ui.draftCatIcon,
+              accent: ui.draftCatAccent,
+              coverImage: ui.draftCatCover,
+            };
+          } else {
+            const idx = (data.customCategories || []).findIndex((c) => c.id === cid);
+            if (idx !== -1) {
+              data.customCategories[idx] = {
+                ...data.customCategories[idx],
+                label,
+                trLabel,
+                icon: ui.draftCatIcon,
+                accent: ui.draftCatAccent,
+                coverImage: ui.draftCatCover,
+                statuses,
+                genres,
+              };
+            }
+          }
+          data.statusOverrides[cid] = statuses;
+          data.genreOverrides[cid] = genres;
+          if (els.catApplyColorToSubs && els.catApplyColorToSubs.checked && data.subHeaderMeta && data.subHeaderMeta[cid]) {
+            Object.keys(data.subHeaderMeta[cid]).forEach((sk) => {
+              data.subHeaderMeta[cid][sk] = {
+                ...data.subHeaderMeta[cid][sk],
+                accent: 'inherit',
+              };
+            });
+          }
+          saveData();
+          closeCategoryModal();
+          renderAll();
+          showToast(`"${label}" güncellendi`);
+          return;
+        }
+
+        const id = `CUST_${Date.now().toString(36).toUpperCase()}`;
+        if (!Array.isArray(data.customCategories)) data.customCategories = [];
+        data.customCategories.push({
+          id,
+          label,
+          trLabel,
+          icon: ui.draftCatIcon,
+          accent: ui.draftCatAccent,
+          coverImage: ui.draftCatCover,
+          statuses,
+          genres,
+          doneStatus: statuses.includes('Completed') ? 'Completed' : (statuses[1] || 'All'),
+        });
+
+        saveData();
+        closeCategoryModal();
+        switchCategory(id);
+        showToast(`"${label}" kategorisi oluşturuldu`);
+      });
+
+      els.statusTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-status]');
+        if (!btn) return;
+        ui.activeStatus = btn.dataset.status;
+        renderAll();
+      });
+
+      els.openAddGenreBtn.addEventListener('click', () => openGenreModal(null));
+      els.closeGenreModalBtn.addEventListener('click', closeGenreModal);
+      els.cancelGenreModalBtn.addEventListener('click', closeGenreModal);
+      els.genreModal.addEventListener('click', (e) => {
+        if (e.target === els.genreModal) closeGenreModal();
+      });
+
+      els.genreForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newName = els.genreNameInput.value.trim();
+        if (!newName) return;
+        const catId = ui.activeCategory;
+        const cat = getCat(catId);
+        if (!data.genreOverrides) data.genreOverrides = {};
+        const current = [...cat.genres];
+
+        if (ui.editingGenreOldName) {
+          const oldName = ui.editingGenreOldName;
+          if (current.some((g) => g !== oldName && g.toLowerCase() === newName.toLowerCase())) {
+            showToast('Bu isimde bir tür zaten var');
+            return;
+          }
+          const idx = current.indexOf(oldName);
+          if (idx !== -1) current[idx] = newName;
+          data.genreOverrides[catId] = current;
+          data.items.forEach((item) => {
+            if (item.category === catId) {
+              const updated = getItemGenres(item).map((g) => (g === oldName ? newName : g));
+              item.genres = updated;
+              item.genre = updated[0] || '';
+            }
+          });
+          if (ui.activeGenre === oldName) ui.activeGenre = newName;
+          showToast(`"${newName}" olarak güncellendi`);
+        } else {
+          if (current.some((g) => g.toLowerCase() === newName.toLowerCase())) {
+            showToast('Bu tür zaten mevcut');
+            return;
+          }
+          current.push(newName);
+          data.genreOverrides[catId] = current;
+          showToast(`"${newName}" türü eklendi`);
+        }
+
+        saveData();
+        closeGenreModal();
+        renderAll();
+      });
+
+      els.genrePills.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-genre]');
+        if (editBtn) {
+          openGenreModal(editBtn.dataset.editGenre);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-genre]');
+        if (delBtn) {
+          ui.pendingDeleteGenreName = delBtn.dataset.delGenre;
+          renderFilters();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        if (e.target.closest('[data-del-genre-cancel]')) {
+          ui.pendingDeleteGenreName = null;
+          renderFilters();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        const confirmBtn = e.target.closest('[data-del-genre-confirm]');
+        if (confirmBtn) {
+          const target = confirmBtn.dataset.delGenreConfirm;
+          const catId = ui.activeCategory;
+          const cat = getCat(catId);
+          const nextGenres = cat.genres.filter((g) => g !== target);
+          if (!data.genreOverrides) data.genreOverrides = {};
+          data.genreOverrides[catId] = nextGenres.length ? nextGenres : ['All'];
+          if (ui.activeGenre === target) ui.activeGenre = 'All';
+          ui.pendingDeleteGenreName = null;
+          saveData();
+          renderAll();
+          showToast(`"${target}" türü silindi`);
+          return;
+        }
+        const btn = e.target.closest('[data-genre]');
+        if (!btn) return;
+        ui.activeGenre = btn.dataset.genre;
+        ui.pendingDeleteGenreName = null;
+        renderAll();
+      });
+
+      els.collectionPills.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-col]');
+        if (editBtn) {
+          openCollectionModal(false, editBtn.dataset.editCol);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-col]');
+        if (delBtn) {
+          ui.pendingDeleteColId = delBtn.dataset.delCol;
+          renderFilters();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        const cancelBtn = e.target.closest('[data-del-col-cancel]');
+        if (cancelBtn) {
+          ui.pendingDeleteColId = null;
+          renderFilters();
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+        const confirmBtn = e.target.closest('[data-del-col-confirm]');
+        if (confirmBtn) {
+          const cid = confirmBtn.dataset.delColConfirm;
+          data.collections = data.collections.filter((c) => c.id !== cid);
+          data.items.forEach((item) => {
+            if (Array.isArray(item.collections)) {
+              item.collections = item.collections.filter((id) => id !== cid);
+            }
+          });
+          if (ui.activeCollection === cid) ui.activeCollection = null;
+          ui.pendingDeleteColId = null;
+          saveData();
+          renderAll();
+          showToast('Koleksiyon silindi');
+          return;
+        }
+        const colBtn = e.target.closest('[data-col]');
+        if (colBtn) {
+          const val = colBtn.dataset.col || null;
+          ui.activeCollection = ui.activeCollection === val ? null : val;
+          ui.pendingDeleteColId = null;
+          renderAll();
+        }
+      });
+
+      els.searchInput.addEventListener('input', () => {
+        ui.search = els.searchInput.value;
+        els.clearSearchBtn.classList.toggle('hidden', !ui.search);
+        renderItems();
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      els.clearSearchBtn.addEventListener('click', () => {
+        ui.search = '';
+        els.searchInput.value = '';
+        els.clearSearchBtn.classList.add('hidden');
+        renderItems();
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      els.sortSelect.addEventListener('change', () => {
+        ui.sort = els.sortSelect.value;
+        renderItems();
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      els.viewGridBtn.addEventListener('click', () => {
+        ui.viewMode = 'grid';
+        renderFilters();
+        renderItems();
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      els.viewListBtn.addEventListener('click', () => {
+        ui.viewMode = 'list';
+        renderFilters();
+        renderItems();
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      els.itemsContainer.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-edit-item]');
+        if (card) {
+          openItemModal(card.dataset.editItem);
+          return;
+        }
+        if (e.target.closest('#emptyResetBtn')) {
+          ui.activeStatus = 'All';
+          ui.activeGenre = 'All';
+          ui.activeCollection = null;
+          ui.search = '';
+          els.searchInput.value = '';
+          els.clearSearchBtn.classList.add('hidden');
+          renderAll();
+          return;
+        }
+        if (e.target.closest('#emptyAddBtn')) {
+          openItemModal(null);
+        }
+      });
+
+      els.openAddModalBtn.addEventListener('click', () => openItemModal(null));
+      els.closeItemModalBtn.addEventListener('click', closeItemModal);
+      els.cancelItemModalBtn.addEventListener('click', closeItemModal);
+      els.itemModal.addEventListener('click', (e) => {
+        if (e.target === els.itemModal) closeItemModal();
+      });
+
+      els.itemCategorySelect.addEventListener('change', () => {
+        const catId = els.itemCategorySelect.value;
+        const defSt = getCat(catId).statuses[1] ? [getCat(catId).statuses[1]] : [];
+        populateModalCategoryFields(catId, defSt, [], []);
+      });
+
+      els.itemGeneralScoreRange.addEventListener('input', () => {
+        els.itemGeneralScoreNumber.value = els.itemGeneralScoreRange.value;
+      });
+      els.itemGeneralScoreNumber.addEventListener('input', () => {
+        const v = Number(els.itemGeneralScoreNumber.value);
+        if (v >= 1 && v <= 100) els.itemGeneralScoreRange.value = v;
+      });
+      els.clearGeneralScoreBtn.addEventListener('click', () => {
+        els.itemGeneralScoreNumber.value = '';
+      });
+
+      els.itemMyScoreRange.addEventListener('input', () => {
+        els.itemMyScoreNumber.value = els.itemMyScoreRange.value;
+      });
+      els.itemMyScoreNumber.addEventListener('input', () => {
+        const v = Number(els.itemMyScoreNumber.value);
+        if (v >= 1 && v <= 100) els.itemMyScoreRange.value = v;
+      });
+      els.clearMyScoreBtn.addEventListener('click', () => {
+        els.itemMyScoreNumber.value = '';
+      });
+
+
+
+      els.deleteItemBtn.addEventListener('click', () => {
+        els.deleteItemBtn.classList.add('hidden');
+        els.confirmDeleteItemBtn.classList.remove('hidden');
+        els.cancelDeleteItemBtn.classList.remove('hidden');
+      });
+
+      els.cancelDeleteItemBtn.addEventListener('click', resetDeleteConfirm);
+
+      els.confirmDeleteItemBtn.addEventListener('click', () => {
+        if (!ui.editingItemId) return;
+        data.items = data.items.filter((i) => i.id !== ui.editingItemId);
+        saveData();
+        closeItemModal();
+        renderAll();
+        showToast('İçerik silindi');
+      });
+
+      els.itemForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = els.itemTitleInput.value.trim();
+        if (!title) return;
+
+        const category = els.itemCategorySelect.value;
+        const statuses = Array.from(
+          els.modalStatusesList.querySelectorAll('input[name="modalStatus"]:checked')
+        ).map((cb) => cb.value);
+        const genres = Array.from(
+          els.modalGenresList.querySelectorAll('input[name="modalGenre"]:checked')
+        ).map((cb) => cb.value);
+        const status = statuses[0] || '';
+        const genre = genres[0] || '';
+        const yearVal = els.itemYearInput.value.trim();
+        const year = yearVal ? Number(yearVal) : null;
+        const rawGen = els.itemGeneralScoreNumber.value.trim();
+        const generalScore = rawGen !== '' ? Math.min(100, Math.max(1, Math.round(Number(rawGen)))) : null;
+        const rawMy = els.itemMyScoreNumber.value.trim();
+        const myScore = rawMy !== '' ? Math.min(100, Math.max(1, Math.round(Number(rawMy)))) : null;
+        const score = myScore !== null ? myScore : generalScore;
+        const notes = els.itemNotesInput.value.trim();
+        const collections = Array.from(
+          els.modalCollectionsList.querySelectorAll('input[name="modalCollection"]:checked')
+        ).map((cb) => cb.value);
+
+        if (ui.editingItemId) {
+          const idx = data.items.findIndex((i) => i.id === ui.editingItemId);
+          if (idx !== -1) {
+            data.items[idx] = {
+              ...data.items[idx],
+              title,
+              category,
+              status,
+              statuses,
+              genre,
+              genres,
+              year,
+              score,
+              generalScore,
+              myScore,
+              notes,
+              collections,
+              image: '',
+            };
+          }
+          showToast('Değişiklikler kaydedildi');
+        } else {
+          const newItem = {
+            id: `it_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            category,
+            status,
+            statuses,
+            genre,
+            genres,
+            year,
+            score,
+            generalScore,
+            myScore,
+            notes,
+            collections,
+            image: '',
+            createdAt: Date.now(),
+            gradient: POSTER_GRADIENTS[Math.floor(Math.random() * POSTER_GRADIENTS.length)],
+          };
+          data.items.unshift(newItem);
+          ui.activeCategory = category;
+          showToast(`"${title}" eklendi`);
+        }
+
+        saveData();
+        closeItemModal();
+        renderAll();
+      });
+
+      els.openCollectionModalBtn.addEventListener('click', () => openCollectionModal(false));
+      els.quickNewCollectionBtn.addEventListener('click', () => openCollectionModal(true));
+      els.closeCollectionModalBtn.addEventListener('click', closeCollectionModal);
+      els.cancelCollectionModalBtn.addEventListener('click', closeCollectionModal);
+      els.collectionModal.addEventListener('click', (e) => {
+        if (e.target === els.collectionModal) closeCollectionModal();
+      });
+
+      els.collectionColorPicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-col-color]');
+        if (!btn) return;
+        ui.draftCollectionColor = btn.dataset.colColor;
+        renderColorPicker();
+      });
+
+      els.collectionForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = els.collectionNameInput.value.trim();
+        if (!name) return;
+        if (ui.editingCollectionId) {
+          const col = data.collections.find((c) => c.id === ui.editingCollectionId);
+          if (col) {
+            col.name = name;
+            col.color = ui.draftCollectionColor;
+          }
+          saveData();
+          closeCollectionModal();
+          renderAll();
+          showToast(`"${name}" koleksiyonu güncellendi`);
+          return;
+        }
+        const targetCat = ui.openCollectionFromItemModal ? els.itemCategorySelect.value : ui.activeCategory;
+        const newCol = {
+          id: `col_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          category: targetCat,
+          name,
+          color: ui.draftCollectionColor,
+        };
+        data.collections.push(newCol);
+        saveData();
+
+        if (ui.openCollectionFromItemModal) {
+          const currentlySelected = Array.from(
+            els.modalCollectionsList.querySelectorAll('input[name="modalCollection"]:checked')
+          ).map((cb) => cb.value);
+          currentlySelected.push(newCol.id);
+          const checkedSt = Array.from(els.modalStatusesList.querySelectorAll('input[name="modalStatus"]:checked')).map((cb) => cb.value);
+          const checkedGn = Array.from(els.modalGenresList.querySelectorAll('input[name="modalGenre"]:checked')).map((cb) => cb.value);
+          populateModalCategoryFields(
+            targetCat,
+            checkedSt,
+            checkedGn,
+            currentlySelected
+          );
+        }
+
+        closeCollectionModal();
+        renderAll();
+        showToast(`"${name}" koleksiyonu oluşturuldu`);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!els.backupModal.classList.contains('hidden')) {
+            closeBackupModal();
+          } else if (!els.themeModal.classList.contains('hidden')) {
+            closeThemeModal();
+          } else if (!els.genreModal.classList.contains('hidden')) {
+            closeGenreModal();
+          } else if (!els.subHeaderModal.classList.contains('hidden')) {
+            closeSubHeaderModal();
+          } else if (!els.categoryModal.classList.contains('hidden')) {
+            closeCategoryModal();
+          } else if (!els.collectionModal.classList.contains('hidden')) {
+            closeCollectionModal();
+          } else if (!els.itemModal.classList.contains('hidden')) {
+            closeItemModal();
+          }
+        }
+      });
+    }
+
+    cacheEls();
+    applyTheme();
+    bindEvents();
+    renderAll();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('#installPwaBtn');
+      if (!btn || !deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      btn.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
